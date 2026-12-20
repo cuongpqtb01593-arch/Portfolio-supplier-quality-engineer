@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Production Line Monitoring (Sample Data)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #eef1f5; color: #1f2937; }
+  header { background: #1e293b; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header span { font-size: 12px; opacity: .75; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; padding: 16px 20px 0; }
+  .kpi { background: #fff; border-radius: 10px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .kpi .label { font-size: 12px; color: #64748b; }
+  .kpi .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .layout { display: grid; grid-template-columns: 1fr; gap: 16px; padding: 16px 20px 24px; }
+  @media (min-width: 900px) { .layout.open { grid-template-columns: 1fr 380px; } }
+  .panel { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .panel h2 { font-size: 14px; margin: 0 0 10px; color: #334155; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+  .tile { border: 0; border-radius: 10px; padding: 12px; text-align: left; cursor: pointer; color: #fff; font: inherit; transition: transform .1s; }
+  .tile:hover { transform: translateY(-2px); }
+  .tile.sel { outline: 3px solid #0f172a; outline-offset: 2px; }
+  .tile .name { font-weight: 700; font-size: 15px; }
+  .tile .sub { font-size: 12px; opacity: .92; margin-top: 4px; }
+  .st-run { background: #16a34a; }
+  .st-idle { background: #64748b; }
+  .st-co { background: #7c3aed; }
+  .st-q { background: #dc2626; }
+  .st-stop { background: #ea580c; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; margin-bottom: 10px; color: #475569; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+  #detail h3 { margin: 0 0 4px; font-size: 16px; }
+  #detail .meta { font-size: 12px; color: #64748b; margin-bottom: 12px; }
+  .rows { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: 14px; }
+  .rows div:nth-child(odd) { color: #64748b; }
+  .rows div:nth-child(even) { font-weight: 600; text-align: right; }
+  .bar { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: #16a34a; }
+  .bar.bad > div { background: #dc2626; }
+  .ng { margin-top: 12px; font-size: 13px; }
+  .ng li { margin-bottom: 4px; }
+  .note { font-size: 12px; color: #94a3b8; margin-top: 12px; }
+  .close { float: right; border: 0; background: #e2e8f0; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Production Line Monitoring</h1>
+  <span>Illustrative sample data — not live factory data</span>
+</header>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="layout" id="layout">
+  <div class="panel">
+    <h2>Production Line Status (click a tile to view details)</h2>
+    <div class="legend">
+      <span><i class="st-run"></i>Running</span>
+      <span><i class="st-idle"></i>Idle</span>
+      <span><i class="st-co"></i>Changeover</span>
+      <span><i class="st-q"></i>Quality Issue</span>
+      <span><i class="st-stop"></i>Stopped</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="panel" id="detailPanel" style="display:none">
+    <button class="close" id="closeBtn">Close</button>
+    <div id="detail"></div>
+  </div>
+</div>
+
+<script>
+const LINES = [
+  { id: "L-01", model: "MOD-A101", job: "JOB-24001", status: "run",   qty: 276, plan: 300, built: 204, uph: 35, fpy: 99.2, oee: 78, ng: ["Cosmetic housing defect", "Screw misalignment"] },
+  { id: "L-02", model: "MOD-A102", job: "JOB-24002", status: "run",   qty: 150, plan: 150, built: 150, uph: 30, fpy: 99.8, oee: 85, ng: [] },
+  { id: "L-03", model: "MOD-B201", job: "JOB-24003", status: "idle",  qty: 0,   plan: 120, built: 0,   uph: 0,  fpy: 0,    oee: 0,  ng: [] },
+  { id: "L-04", model: "MOD-B202", job: "JOB-24004", status: "co",    qty: 0,   plan: 200, built: 0,   uph: 0,  fpy: 0,    oee: 0,  ng: [] },
+  { id: "L-05", model: "MOD-C301", job: "JOB-24005", status: "q",     qty: 88,  plan: 160, built: 61,  uph: 22, fpy: 94.5, oee: 61, ng: ["Dimensional out-of-spec", "Surface scratch", "Assembly defect"] },
+  { id: "L-06", model: "MOD-C302", job: "JOB-24006", status: "run",   qty: 310, plan: 320, built: 298, uph: 40, fpy: 98.9, oee: 82, ng: ["Missing component"] },
+  { id: "L-07", model: "MOD-D401", job: "JOB-24007", status: "stop",  qty: 45,  plan: 180, built: 45,  uph: 0,  fpy: 97.1, oee: 40, ng: ["Firmware error"] },
+  { id: "L-08", model: "MOD-D402", job: "JOB-24008", status: "run",   qty: 500, plan: 520, built: 470, uph: 50, fpy: 99.5, oee: 88, ng: [] },
+  { id: "L-09", model: "MOD-E501", job: "JOB-24009", status: "idle",  qty: 0,   plan: 90,  built: 0,   uph: 0,  fpy: 0,    oee: 0,  ng: [] },
+  { id: "L-10", model: "MOD-E502", job: "JOB-24010", status: "run",   qty: 120, plan: 140, built: 118, uph: 28, fpy: 98.1, oee: 74, ng: ["Labeling defect"] },
+  { id: "L-11", model: "MOD-F601", job: "JOB-24011", status: "co",    qty: 0,   plan: 260, built: 0,   uph: 0,  fpy: 0,    oee: 0,  ng: [] },
+  { id: "L-12", model: "MOD-F602", job: "JOB-24012", status: "q",     qty: 190, plan: 210, built: 184, uph: 33, fpy: 92.3, oee: 69, ng: ["Soldering defect", "Dimensional out-of-spec"] }
+];
+
+const STATUS = {
+  run:  { label: "Running",       cls: "st-run" },
+  idle: { label: "Idle",          cls: "st-idle" },
+  co:   { label: "Changeover",    cls: "st-co" },
+  q:    { label: "Quality Issue", cls: "st-q" },
+  stop: { label: "Stopped",       cls: "st-stop" }
+};
+
+function pct(a, b) { return b ? Math.round((a / b) * 100) : 0; }
+
+function renderKpis() {
+  const running = LINES.filter(l => l.status === "run").length;
+  const totalPlan = LINES.reduce((s, l) => s + l.plan, 0);
+  const totalBuilt = LINES.reduce((s, l) => s + l.built, 0);
+  const qualityIssues = LINES.filter(l => l.status === "q").length;
+  const kpis = [
+    { label: "Running Lines", value: running + " / " + LINES.length },
+    { label: "Plan Attainment", value: pct(totalBuilt, totalPlan) + "%" },
+    { label: "Quality Issues", value: qualityIssues },
+    { label: "Stopped / Idle", value: LINES.filter(l => l.status === "stop" || l.status === "idle").length }
+  ];
+  document.getElementById("kpis").innerHTML = kpis.map(k =>
+    `<div class="kpi"><div class="label">${k.label}</div><div class="value">${k.value}</div></div>`
+  ).join("");
+}
+
+function renderGrid() {
+  document.getElementById("grid").innerHTML = LINES.map(l => {
+    const s = STATUS[l.status];
+    const sel = l.id === selected ? " sel" : "";
+    return `<button class="tile ${s.cls}${sel}" data-id="${l.id}">
+      <div class="name">${l.id}</div>
+      <div class="sub">${s.label}</div>
+      <div class="sub">${l.model}</div>
+    </button>`;
+  }).join("");
+  document.querySelectorAll(".tile").forEach(btn =>
+    btn.addEventListener("click", () => selectLine(btn.dataset.id))
+  );
+}
+
+let selected = null;
+
+function selectLine(id) {
+  selected = id;
+  const l = LINES.find(x => x.id === id);
+  const s = STATUS[l.status];
+  const progress = pct(l.built, l.plan);
+  const variance = l.built - l.plan;
+  const ngList = l.ng.length
+    ? `<ul class="ng">${l.ng.map(n => `<li>${n}</li>`).join("")}</ul>`
+    : `<div class="ng">No NG defects recorded</div>`;
+
+  document.getElementById("detail").innerHTML = `
+    <h3>${l.id} · ${s.label}</h3>
+    <div class="meta">Model ${l.model} · Job ${l.job}</div>
+    <div class="rows">
+      <div>Job Quantity</div><div>${l.qty}</div>
+      <div>Shift Plan</div><div>${l.plan}</div>
+      <div>Actual Built</div><div>${l.built}</div>
+      <div>Variance</div><div style="color:${variance < 0 ? "#dc2626" : "#16a34a"}">${variance > 0 ? "+" : ""}${variance}</div>
+      <div>UPH (Units/Hour)</div><div>${l.uph}</div>
+      <div>First Pass Yield (FPY)</div><div>${l.fpy}%</div>
+      <div>OEE</div><div>${l.oee ? l.oee + "%" : "—"}</div>
+    </div>
+    <div style="margin-top:14px;font-size:13px;color:#475569">Plan attainment: ${progress}%</div>
+    <div class="bar ${progress < 90 ? "bad" : ""}"><div style="width:${Math.min(progress, 100)}%"></div></div>
+    <div style="margin-top:14px;font-size:13px;color:#475569;font-weight:600">NG Defects</div>
+    ${ngList}
+    <div class="note">Illustrative sample data — not sourced from a live system.</div>
+  `;
+  document.getElementById("detailPanel").style.display = "block";
+  document.getElementById("layout").classList.add("open");
+  renderGrid();
+}
+
+document.getElementById("closeBtn").addEventListener("click", () => {
+  selected = null;
+  document.getElementById("detailPanel").style.display = "none";
+  document.getElementById("layout").classList.remove("open");
+  renderGrid();
+});
+
+renderKpis();
+renderGrid();
+</script>
+</body>
+</html>

@@ -274,8 +274,17 @@ export default function App() {
             <div className="grid">
               {list.map((p) => (
                 <Tilt key={p.id} as="button" className="card project" onClick={() => setOpen(p)}>
-                  <div className="thumb">
-                    {p.image ? <img src={p.image} alt="" /> : show && <span className="ph">[{t.missing}: image]</span>}
+                  <div className={`thumb ${p.demoUrl ? 'thumb-demo' : ''}`}>
+                    {p.image ? (
+                      <img src={p.image} alt="" />
+                    ) : p.demoUrl ? (
+                      <div className="thumb-demo-inner">
+                        <span className="thumb-demo-badge">LIVE DEMO</span>
+                        <span className="thumb-demo-sub">{p.tools.slice(0, 3).join(' · ')}</span>
+                      </div>
+                    ) : (
+                      show && <span className="ph">[{t.missing}: image]</span>
+                    )}
                   </div>
                   <small>{tr(p.category)}</small>
                   <h4>{tr(p.title)}</h4>
@@ -284,7 +293,7 @@ export default function App() {
                   <div className="project-result">
                     <b>{t.result}: </b><Field value={p.result} label={t.result} />
                   </div>
-                  <span className="link">{t.details} →</span>
+                  <span className="link">{p.demoUrl ? t.liveDemo : t.details} →</span>
                 </Tilt>
               ))}
             </div>
@@ -388,11 +397,16 @@ export default function App() {
 
       {open && (
         <div className="modal" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-label={tr(open.title)}>
-          <div className="card modal-box" onClick={(e) => e.stopPropagation()}>
+          <div className={`card modal-box ${open.demoUrl ? 'modal-box-wide' : ''}`} onClick={(e) => e.stopPropagation()}>
             <button className="modal-x" onClick={() => setOpen(null)} aria-label={t.close}>×</button>
             <small>{tr(open.category)}</small>
             <h3>{tr(open.title)}</h3>
             <div className="muted">{open.company}</div>
+            {open.demoUrl && (
+              <div className="demo-frame-wrap">
+                <iframe className="demo-frame" src={open.demoUrl} title={tr(open.title)} />
+              </div>
+            )}
             {open.image && <img className="modal-img" src={open.image} alt="" />}
             <div className="qa-steps">
               <div className="qa-step">
@@ -414,7 +428,12 @@ export default function App() {
               </div>
             </div>
             <div className="tags small">{open.tools.map((x) => <span key={x}>{x}</span>)}</div>
-            <button className="btn" onClick={() => setOpen(null)}>{t.close}</button>
+            <div className="modal-actions">
+              {open.demoUrl && (
+                <a className="btn" href={open.demoUrl} target="_blank" rel="noreferrer">{t.openNewTab} ↗</a>
+              )}
+              <button className={`btn ${open.demoUrl ? 'ghost' : ''}`} onClick={() => setOpen(null)}>{t.close}</button>
+            </div>
           </div>
         </div>
       )}

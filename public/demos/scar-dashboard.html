@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCAR Dashboard (Sample Data)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #F2F2F2; color: #000; }
+  header { background: #C3D106; padding: 14px 20px; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  header p { margin: 4px 0 0; font-size: 12px; color: #404040; }
+  .wrap { padding: 16px 20px 24px; display: grid; gap: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .kpi { background: #fff; border: 1px solid #BFBFBF; border-radius: 10px; padding: 12px 14px; }
+  .kpi .label { font-size: 12px; color: #404040; }
+  .kpi .value { font-size: 24px; font-weight: 700; margin-top: 4px; }
+  .kpi .sub { font-size: 12px; color: #404040; margin-top: 2px; }
+  .card { background: #fff; border: 1px solid #BFBFBF; border-radius: 10px; padding: 14px; }
+  .card h2 { margin: 0 0 10px; font-size: 14px; color: #404040; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid #BFBFBF; background: #fff; border-radius: 16px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; color: #000; }
+  .chip.on { background: #C3D106; border-color: #C3D106; font-weight: 600; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: #404040; margin-bottom: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; border: 1px solid #BFBFBF; }
+  .bars { display: grid; gap: 8px; }
+  .bar-row { display: grid; grid-template-columns: 90px 1fr 40px; align-items: center; gap: 8px; font-size: 13px; }
+  .bar-track { background: #F2F2F2; border-radius: 4px; height: 18px; overflow: hidden; display: flex; }
+  .seg { height: 100%; }
+  .s-closed { background: #C3D106; }
+  .s-open { background: #E1E723; }
+  .s-overdue { background: #404040; }
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
+  .compact-table { min-width: 280px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #C8C8C8; }
+  th { background: #F2F2F2; color: #404040; font-weight: 600; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .t-closed { background: #C3D106; }
+  .t-open { background: #E1E723; }
+  .t-overdue { background: #404040; color: #fff; }
+  .t-cancel { background: #C8C8C8; color: #404040; }
+  .note { font-size: 12px; color: #404040; }
+  .two { display: grid; gap: 14px; }
+  @media (min-width: 900px) { .two { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>SCAR Dashboard — Plastic Components</h1>
+  <p>Illustrative sample data. Cancelled cases are excluded from total SCAR count.</p>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h2>Filter by Supplier (multi-select)</h2>
+    <div class="filters" id="filters"></div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="two">
+    <div class="card">
+      <h2>SCAR Status by Supplier</h2>
+      <div class="legend">
+        <span><i style="background:#C3D106"></i>Closed</span>
+        <span><i style="background:#E1E723"></i>Open</span>
+        <span><i style="background:#404040"></i>Overdue</span>
+      </div>
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <div class="card">
+      <h2>This Week vs. Last Week (All Suppliers)</h2>
+      <div class="table-wrap">
+        <table class="compact-table">
+          <thead><tr><th>Metric</th><th>Last Week</th><th>This Week</th></tr></thead>
+          <tbody id="weekly"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>SCAR Details</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>SCAR ID</th><th>Supplier</th><th>Opened</th><th>Due Date</th><th>Impact</th><th>Status</th></tr></thead>
+        <tbody id="detail"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const TODAY = "2026-12-06";
+const SCAR = [
+  { id: "SC-2601", sup: "SUP-A", open: "2026-11-02", due: "2026-11-30", impact: "1 hr line stop", status: "closed" },
+  { id: "SC-2602", sup: "SUP-A", open: "2026-11-10", due: "2026-12-12", impact: "2 operators reallocated", status: "open" },
+  { id: "SC-2603", sup: "SUP-B", open: "2026-10-20", due: "2026-11-15", impact: "3 hr line stop", status: "overdue" },
+  { id: "SC-2604", sup: "SUP-B", open: "2026-11-25", due: "2026-12-20", impact: "No production impact", status: "open" },
+  { id: "SC-2605", sup: "SUP-C", open: "2026-11-05", due: "2026-11-25", impact: "1 operator reallocated", status: "closed" },
+  { id: "SC-2606", sup: "SUP-C", open: "2026-11-28", due: "2026-12-05", impact: "2 hr line stop", status: "overdue" },
+  { id: "SC-2607", sup: "SUP-D", open: "2026-12-01", due: "2026-12-22", impact: "No production impact", status: "cancel" },
+  { id: "SC-2608", sup: "SUP-D", open: "2026-11-18", due: "2026-12-08", impact: "1 hr line stop", status: "open" },
+  { id: "SC-2609", sup: "SUP-E", open: "2026-11-12", due: "2026-12-01", impact: "2 operators reallocated", status: "closed" }
+];
+const WEEKLY = [
+  { label: "Weekly issues", prev: 7, cur: 5 },
+  { label: "New SCARs opened", prev: 3, cur: 2 },
+  { label: "SCARs closed", prev: 2, cur: 3 }
+];
+const SUPPLIERS = ["SUP-A", "SUP-B", "SUP-C", "SUP-D", "SUP-E"];
+const LABEL = { closed: "Closed", open: "Open", overdue: "Overdue", cancel: "Cancelled" };
+const TAG = { closed: "t-closed", open: "t-open", overdue: "t-overdue", cancel: "t-cancel" };
+
+let selected = new Set(SUPPLIERS);
+
+function effectiveStatus(s) {
+  if (s.status === "open" && s.due < TODAY) return "overdue";
+  return s.status;
+}
+
+function filtered() {
+  return SCAR.filter(s => selected.has(s.sup));
+}
+
+function renderFilters() {
+  const allOn = selected.size === SUPPLIERS.length;
+  document.getElementById("filters").innerHTML = SUPPLIERS.map(sup =>
+    `<button class="chip ${selected.has(sup) ? "on" : ""}" data-sup="${sup}">${sup}</button>`
+  ).join("") + `<button class="chip" data-sup="__all">${allOn ? "Clear All" : "Select All"}</button>`;
+  document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    const v = b.dataset.sup;
+    if (v === "__all") {
+      selected = selected.size === SUPPLIERS.length ? new Set() : new Set(SUPPLIERS);
+    } else {
+      selected.has(v) ? selected.delete(v) : selected.add(v);
+    }
+    render();
+  }));
+}
+
+function renderKpis(rows) {
+  const counted = rows.filter(s => s.status !== "cancel");
+  const total = counted.length;
+  const closed = counted.filter(s => effectiveStatus(s) === "closed").length;
+  const open = counted.filter(s => effectiveStatus(s) === "open").length;
+  const overdue = counted.filter(s => effectiveStatus(s) === "overdue").length;
+  const cancelled = rows.length - total;
+  const kpis = [
+    { label: "Total SCARs (excl. cancelled)", value: total, sub: cancelled + (cancelled === 1 ? " cancelled case excluded" : " cancelled cases excluded") },
+    { label: "Closed", value: closed, sub: total ? Math.round(closed / total * 100) + "% of total" : "" },
+    { label: "Open", value: open, sub: "" },
+    { label: "Overdue", value: overdue, sub: total ? Math.round(overdue / total * 100) + "% of total" : "" }
+  ];
+  document.getElementById("kpis").innerHTML = kpis.map(k =>
+    `<div class="kpi"><div class="label">${k.label}</div><div class="value">${k.value}</div><div class="sub">${k.sub}</div></div>`
+  ).join("");
+}
+
+function renderBars(rows) {
+  const counted = rows.filter(s => s.status !== "cancel");
+  const bySup = {};
+  counted.forEach(s => {
+    const st = effectiveStatus(s);
+    bySup[s.sup] = bySup[s.sup] || { closed: 0, open: 0, overdue: 0 };
+    bySup[s.sup][st]++;
+  });
+  const sups = Object.keys(bySup).sort();
+  document.getElementById("bars").innerHTML = sups.length ? sups.map(sup => {
+    const c = bySup[sup];
+    const n = c.closed + c.open + c.overdue;
+    const w = v => (v / n * 100).toFixed(1) + "%";
+    return `<div class="bar-row">
+      <div>${sup}</div>
+      <div class="bar-track">
+        <div class="seg s-closed" style="width:${w(c.closed)}" title="Closed: ${c.closed}"></div>
+        <div class="seg s-open" style="width:${w(c.open)}" title="Open: ${c.open}"></div>
+        <div class="seg s-overdue" style="width:${w(c.overdue)}" title="Overdue: ${c.overdue}"></div>
+      </div>
+      <div>${n}</div>
+    </div>`;
+  }).join("") : `<div class="note">No supplier selected.</div>`;
+}
+
+function renderWeekly() {
+  document.getElementById("weekly").innerHTML = WEEKLY.map(w =>
+    `<tr><td>${w.label}</td><td>${w.prev}</td><td><b>${w.cur}</b></td></tr>`
+  ).join("");
+}
+
+function renderDetail(rows) {
+  document.getElementById("detail").innerHTML = rows.length ? rows.map(s => {
+    const st = effectiveStatus(s);
+    return `<tr><td>${s.id}</td><td>${s.sup}</td><td>${s.open}</td><td>${s.due}</td><td>${s.impact}</td><td><span class="tag ${TAG[st]}">${LABEL[st]}</span></td></tr>`;
+  }).join("") : `<tr><td colspan="6" class="note">No records match the current selection.</td></tr>`;
+}
+
+function render() {
+  renderFilters();
+  const rows = filtered();
+  renderKpis(rows);
+  renderBars(rows);
+  renderWeekly();
+  renderDetail(rows);
+}
+
+render();
+</script>
+</body>
+</html>

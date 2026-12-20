@@ -72,6 +72,84 @@ export const certifications = [
 // Bối cảnh & quy trình lấy từ CV; kết quả/số liệu để null — bổ sung số thật sau.
 export const projects = [
   {
+    id: 'demo-scar',
+    category: { vi: 'Dashboard tương tác', en: 'Interactive Dashboard' },
+    title: { vi: 'SCAR Dashboard — Linh kiện nhựa', en: 'SCAR Dashboard — Plastic Components' },
+    company: 'Interactive Demo · Sample Data',
+    tools: ['SCAR', 'KPI Tracking', 'Supplier Filter', 'HTML/JS'],
+    image: null,
+    demoUrl: '/demos/scar-dashboard.html',
+    context: {
+      vi: 'Dashboard tương tác theo dõi trạng thái SCAR theo từng nhà cung cấp, so sánh issue hàng tuần và cảnh báo quá hạn (bản tiếng Anh, dữ liệu mẫu).',
+      en: 'Interactive dashboard tracking supplier SCAR status, weekly issues, and overdue alerts (sample data).',
+    },
+    process: {
+      vi: [
+        'Lọc đa nhà cung cấp (SUP-A đến SUP-E)',
+        'Tự động tính tỷ lệ đóng/quá hạn và loại trừ case đã hủy khỏi tổng SCAR',
+        'Biểu đồ trạng thái theo nhà cung cấp và bảng chi tiết SCAR',
+      ],
+      en: [
+        'Multi-supplier filter (SUP-A to SUP-E)',
+        'Auto-calculates closure/overdue rates while excluding cancelled cases',
+        'Stacked status chart by supplier and detailed SCAR table',
+      ],
+    },
+    result: { vi: 'Xem và tương tác trực tiếp ngay trên web', en: 'Live interactive demo available' },
+  },
+  {
+    id: 'demo-project',
+    category: { vi: 'Dashboard tương tác', en: 'Interactive Dashboard' },
+    title: { vi: 'Dashboard Quản lý Dự án Chất lượng', en: 'Quality Project Management Dashboard' },
+    company: 'Interactive Demo · Sample Data',
+    tools: ['Project Tracking', 'Milestones', 'Gantt Chart', 'Risk Log'],
+    image: null,
+    demoUrl: '/demos/project-dashboard.html',
+    context: {
+      vi: 'Dashboard quản lý danh mục dự án cải tiến chất lượng (nhựa, giảm chargeback, audit NCC mới) kèm tiến độ, cột mốc và lịch công việc Gantt.',
+      en: 'Portfolio dashboard tracking quality improvement projects (plastic QC, chargeback reduction, supplier audits) with milestones and Gantt timeline.',
+    },
+    process: {
+      vi: [
+        'Tổng quan KPI danh mục dự án và thanh tiến độ công việc',
+        'Bấm vào từng dự án để xem cột mốc, rủi ro và danh sách công việc',
+        'Biểu đồ Gantt hiển thị lịch trình 2 tuần trước hạn của từng hạng mục',
+      ],
+      en: [
+        'Executive KPI overview and project progress cards',
+        'Drill-down view for milestones, risks, and task status',
+        'Gantt schedule bar highlighting 2-week pre-deadline windows',
+      ],
+    },
+    result: { vi: 'Xem và tương tác trực tiếp ngay trên web', en: 'Live interactive demo available' },
+  },
+  {
+    id: 'demo-production',
+    category: { vi: 'Dashboard tương tác', en: 'Interactive Dashboard' },
+    title: { vi: 'Demo Theo dõi Dây chuyền Sản xuất', en: 'Production Line Monitoring Demo' },
+    company: 'Interactive Demo · Sample Data',
+    tools: ['OEE', 'FPY', 'UPH', 'NG Tracking'],
+    image: null,
+    demoUrl: '/demos/production-monitoring.html',
+    context: {
+      vi: 'Bảng giám sát 12 dây chuyền sản xuất theo mã màu trạng thái (đang chạy, đổi model, lỗi chất lượng, dừng) cùng chi tiết FPY, OEE và lỗi NG.',
+      en: 'Shop-floor board monitoring 12 production lines by status (running, changeover, quality issue, stopped) with FPY, OEE, and NG defect drill-down.',
+    },
+    process: {
+      vi: [
+        'Hiển thị trạng thái 12 dây chuyền theo mã màu trực quan',
+        'Bấm vào từng dây chuyền để xem kế hoạch ca, sản lượng thực tế và chênh lệch',
+        'Theo dõi chỉ số UPH, FPY, OEE và danh sách lỗi NG phát sinh',
+      ],
+      en: [
+        'Color-coded status grid across 12 production lines',
+        'Interactive line detail drawer showing shift plan vs. actual variance',
+        'Tracks UPH, FPY, OEE, and NG defect breakdown',
+      ],
+    },
+    result: { vi: 'Xem và tương tác trực tiếp ngay trên web', en: 'Live interactive demo available' },
+  },
+  {
     id: 'apqp-npi',
     category: 'APQP / PPAP',
     title: { vi: 'APQP cho sản phẩm mới (NPI)', en: 'APQP for New Product Introduction' },

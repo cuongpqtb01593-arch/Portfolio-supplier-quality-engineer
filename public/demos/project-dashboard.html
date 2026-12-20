@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Management Dashboard (Sample Data)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at 90% 0%, rgba(195,209,6,.18), transparent 40%), radial-gradient(circle at 0% 100%, rgba(225,231,35,.16), transparent 45%), #F2F2F2; color: #000; min-height: 100vh; }
+  header { background: linear-gradient(120deg, #C3D106 0%, #E1E723 60%, #F2F2F2 100%); padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #BFBFBF; position: relative; overflow: hidden; }
+  header::after { content: ""; position: absolute; right: -40px; top: -30px; width: 220px; height: 220px; border-radius: 50%; border: 28px solid rgba(64,64,64,.08); pointer-events: none; }
+  header h1 { margin: 0; font-size: 18px; }
+  header small { color: #404040; }
+  a.back { color: #000; text-decoration: none; font-weight: 600; font-size: 14px; }
+  .wrap { padding: 16px 20px 28px; display: grid; gap: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .kpi { background: #fff; border: 1px solid #BFBFBF; border-radius: 10px; padding: 12px 14px; }
+  .kpi .label { font-size: 12px; color: #404040; }
+  .kpi .value { font-size: 24px; font-weight: 700; margin-top: 4px; }
+  .card { background: #fff; border: 1px solid #BFBFBF; border-radius: 10px; padding: 14px; }
+  .card h2 { margin: 0 0 10px; font-size: 14px; color: #404040; }
+  .projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .proj { text-align: left; background: #fff; border: 1px solid #BFBFBF; border-radius: 10px; padding: 14px; cursor: pointer; font: inherit; color: #000; }
+  .proj:hover { border-color: #C3D106; box-shadow: 0 0 0 2px #C3D106; }
+  .proj .name { font-weight: 700; font-size: 15px; }
+  .proj .meta { font-size: 12px; color: #404040; margin-top: 4px; }
+  .track { background: #F2F2F2; border-radius: 4px; height: 10px; overflow: hidden; margin-top: 10px; }
+  .track > div { height: 100%; background: #C3D106; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; margin-top: 8px; white-space: nowrap; }
+  td .tag { margin-top: 0; }
+  .t-done { background: #C3D106; }
+  .t-doing { background: #E1E723; }
+  .t-todo { background: #C8C8C8; }
+  .t-late { background: #404040; color: #fff; }
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 420px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #C8C8C8; }
+  th { background: #F2F2F2; color: #404040; font-weight: 600; }
+  .gantt-row { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+  .gantt-track { position: relative; height: 18px; background: #F2F2F2; border-radius: 4px; }
+  .gantt-bar { position: absolute; top: 0; height: 100%; border-radius: 4px; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: #404040; margin-bottom: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; border: 1px solid #BFBFBF; }
+  .two { display: grid; gap: 14px; }
+  @media (min-width: 900px) { .two { grid-template-columns: 1fr 1fr; } }
+  .note { font-size: 12px; color: #404040; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Project Management Dashboard</h1>
+  <small>Illustrative sample data — not live production data</small>
+</header>
+<div class="wrap" id="app"></div>
+
+<script>
+const TODAY = "2026-12-06";
+
+const PROJECTS = [
+  {
+    id: "p1", name: "Plastic Quality Control", owner: "Mia (SQE)", start: "2026-10-01", end: "2027-01-31", status: "doing",
+    summary: "Reduce plastic SCAR volume and improve incoming acceptance rate across 4 key part numbers.",
+    milestones: [
+      { name: "Review incoming inspection WI", due: "2026-10-31", done: true },
+      { name: "Align AQL criteria with supplier", due: "2026-11-30", done: true },
+      { name: "Deploy re-inspection for 4 key parts", due: "2026-12-20", done: false },
+      { name: "Evaluate results after 60 days", due: "2027-01-31", done: false }
+    ],
+    tasks: [
+      { name: "Update incoming WI/SOP", owner: "Mia", due: "2026-11-15", status: "done" },
+      { name: "AQL alignment meeting with SUP-A", owner: "Mia", due: "2026-11-25", status: "done" },
+      { name: "Train inspection operators", owner: "QC Team", due: "2026-12-10", status: "doing" },
+      { name: "Collect Week 49 NG data", owner: "PIE", due: "2026-12-04", status: "late" },
+      { name: "December summary report", owner: "Mia", due: "2026-12-28", status: "todo" }
+    ],
+    risks: ["Supplier slow to respond on AQL alignment", "Inspection staffing shortage at year-end"]
+  },
+  {
+    id: "p2", name: "Customer Chargeback Reduction", owner: "Nguyen A (QM)", start: "2026-09-15", end: "2026-12-31", status: "late",
+    summary: "Reduce customer chargeback incidents and close all open cases.",
+    milestones: [
+      { name: "Categorize chargeback root causes", due: "2026-10-10", done: true },
+      { name: "Complete corrective actions", due: "2026-11-30", done: false },
+      { name: "Verify effectiveness with customer", due: "2026-12-31", done: false }
+    ],
+    tasks: [
+      { name: "Monthly chargeback analysis", owner: "Nguyen A", due: "2026-10-05", status: "done" },
+      { name: "Resolve labeling defect", owner: "Production", due: "2026-11-20", status: "late" },
+      { name: "Send report to customer", owner: "Nguyen A", due: "2026-12-15", status: "doing" }
+    ],
+    risks: ["Corrective actions behind schedule", "Customer requested additional validation data"]
+  },
+  {
+    id: "p3", name: "New Supplier Qualification", owner: "Tran B (SQE)", start: "2026-11-01", end: "2027-02-28", status: "todo",
+    summary: "Audit and qualify 3 new suppliers for plastic housing components.",
+    milestones: [
+      { name: "Shortlist candidate suppliers", due: "2026-11-20", done: true },
+      { name: "On-site factory audit", due: "2027-01-15", done: false },
+      { name: "Final supplier approval", due: "2027-02-28", done: false }
+    ],
+    tasks: [
+      { name: "Send supplier self-assessment questionnaire", owner: "Tran B", due: "2026-12-12", status: "todo" },
+      { name: "Schedule on-site audits", owner: "Tran B", due: "2026-12-20", status: "todo" }
+    ],
+    risks: ["Audit schedule overlaps with Lunar New Year holiday"]
+  },
+  {
+    id: "p4", name: "Production Dashboard Standardization", owner: "Mia (SQE)", start: "2026-08-01", end: "2026-12-15", status: "done",
+    summary: "Build a standardized dashboard suite for weekly management reviews.",
+    milestones: [
+      { name: "Align color palette and layout", due: "2026-09-15", done: true },
+      { name: "Complete quality dashboard", due: "2026-11-15", done: true },
+      { name: "Hand over to management", due: "2026-12-15", done: true }
+    ],
+    tasks: [
+      { name: "Design dashboard layout", owner: "Mia", due: "2026-09-10", status: "done" },
+      { name: "Connect weekly data feed", owner: "Mia", due: "2026-11-10", status: "done" },
+      { name: "Handover and user guide", owner: "Mia", due: "2026-12-10", status: "done" }
+    ],
+    risks: []
+  }
+];
+
+const STATUS = {
+  done:  { label: "Completed", cls: "t-done" },
+  doing: { label: "In Progress", cls: "t-doing" },
+  todo:  { label: "Not Started", cls: "t-todo" },
+  late:  { label: "Delayed", cls: "t-late" }
+};
+
+function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+function daysBetween(a, b) { return Math.round((new Date(b) - new Date(a)) / 86400000); }
+
+function projectProgress(p) {
+  const done = p.tasks.filter(t => t.status === "done").length;
+  return pct(done, p.tasks.length);
+}
+
+function renderList() {
+  document.getElementById("title").textContent = "Project Management Dashboard";
+  const all = PROJECTS;
+  const late = all.filter(p => p.status === "late").length;
+  const doing = all.filter(p => p.status === "doing").length;
+  const done = all.filter(p => p.status === "done").length;
+  document.getElementById("app").innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><div class="label">Total Projects</div><div class="value">${all.length}</div></div>
+      <div class="kpi"><div class="label">In Progress</div><div class="value">${doing}</div></div>
+      <div class="kpi"><div class="label">Delayed</div><div class="value">${late}</div></div>
+      <div class="kpi"><div class="label">Completed</div><div class="value">${done}</div></div>
+    </div>
+    <div class="card">
+      <h2>Project List (click a project to view details)</h2>
+      <div class="projects">
+        ${all.map(p => {
+          const s = STATUS[p.status];
+          return `<button class="proj" data-id="${p.id}">
+            <div class="name">${p.name}</div>
+            <div class="meta">Owner: ${p.owner}</div>
+            <div class="meta">${p.start} → ${p.end}</div>
+            <div class="track"><div style="width:${projectProgress(p)}%"></div></div>
+            <div class="meta">Task progress: ${projectProgress(p)}%</div>
+            <span class="tag ${s.cls}">${s.label}</span>
+          </button>`;
+        }).join("")}
+      </div>
+    </div>
+    <div class="note">Illustrative sample data — not sourced from a live system.</div>
+  `;
+  document.querySelectorAll(".proj").forEach(b => b.addEventListener("click", () => {
+    location.hash = "#/p/" + b.dataset.id;
+  }));
+}
+
+function renderDetail(id) {
+  const p = PROJECTS.find(x => x.id === id);
+  if (!p) { location.hash = "#/"; return; }
+  document.getElementById("title").textContent = p.name;
+  const s = STATUS[p.status];
+  const prog = projectProgress(p);
+  const doneMs = p.milestones.filter(m => m.done).length;
+  const overdueTasks = p.tasks.filter(t => t.status !== "done" && t.due < TODAY).length;
+  const totalDays = daysBetween(p.start, p.end);
+  const elapsed = Math.min(Math.max(daysBetween(p.start, TODAY), 0), totalDays);
+  const timePct = pct(elapsed, totalDays);
+
+  const milestoneRows = p.milestones.map(m => {
+    const late = !m.done && m.due < TODAY;
+    const st = m.done ? STATUS.done : (late ? STATUS.late : STATUS.doing);
+    return `<tr><td>${m.name}</td><td>${m.due}</td><td><span class="tag ${st.cls}">${m.done ? "Done" : (late ? "Late" : "Pending")}</span></td></tr>`;
+  }).join("");
+
+  const taskRows = p.tasks.map(t => {
+    const st = (t.status !== "done" && t.due < TODAY) ? STATUS.late : STATUS[t.status];
+    return `<tr><td>${t.name}</td><td>${t.owner}</td><td>${t.due}</td><td><span class="tag ${st.cls}">${st.label}</span></td></tr>`;
+  }).join("");
+
+  const risks = p.risks.length
+    ? `<ul>${p.risks.map(r => `<li>${r}</li>`).join("")}</ul>`
+    : `<div class="note">No risks recorded.</div>`;
+
+  const gantt = `
+    <div class="legend">
+      <span><i style="background:#C3D106"></i>Completed</span>
+      <span><i style="background:#E1E723"></i>In Progress</span>
+      <span><i style="background:#404040"></i>Delayed</span>
+    </div>
+    ${p.tasks.map(t => {
+      const left = pct(Math.max(0, daysBetween(p.start, t.due) - 14), totalDays);
+      const width = pct(14, totalDays);
+      const color = t.status === "done" ? "#C3D106" : (t.status !== "done" && t.due < TODAY ? "#404040" : "#E1E723");
+      return `<div class="gantt-row">
+        <div>${t.name}</div>
+        <div class="gantt-track"><div class="gantt-bar" style="left:${Math.min(left,96)}%;width:${Math.max(width,3)}%;background:${color}"></div></div>
+      </div>`;
+    }).join("")}
+    <div class="note">Each bar represents the 2-week window leading up to a task's due date along the project timeline.</div>
+  `;
+
+  document.getElementById("app").innerHTML = `
+    <a class="back" href="#/">← Back to project list</a>
+    <div class="card"><h2>Summary</h2>
+      <div><b>${p.name}</b> · ${s.label}</div>
+      <div class="note" style="margin-top:6px">${p.summary}</div>
+      <div class="note">Owner: ${p.owner} · ${p.start} → ${p.end}</div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Task Progress</div><div class="value">${prog}%</div></div>
+      <div class="kpi"><div class="label">Time Elapsed</div><div class="value">${timePct}%</div></div>
+      <div class="kpi"><div class="label">Milestones Completed</div><div class="value">${doneMs}/${p.milestones.length}</div></div>
+      <div class="kpi"><div class="label">Overdue Tasks</div><div class="value">${overdueTasks}</div></div>
+    </div>
+    <div class="two">
+      <div class="card"><h2>Milestones</h2>
+        <div class="table-wrap">
+          <table><thead><tr><th>Milestone</th><th>Due Date</th><th>Status</th></tr></thead><tbody>${milestoneRows}</tbody></table>
+        </div>
+      </div>
+      <div class="card"><h2>Risks</h2>${risks}</div>
+    </div>
+    <div class="card"><h2>Tasks</h2>
+      <div class="table-wrap">
+        <table><thead><tr><th>Task</th><th>Owner</th><th>Due Date</th><th>Status</th></tr></thead><tbody>${taskRows}</tbody></table>
+      </div>
+    </div>
+    <div class="card"><h2>Task Schedule</h2>${gantt}</div>
+    <div class="note">Illustrative sample data — not sourced from a live system.</div>
+  `;
+}
+
+function route() {
+  const m = location.hash.match(/^#\/p\/(.+)$/);
+  if (m) renderDetail(m[1]); else renderList();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
