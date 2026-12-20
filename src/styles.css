@@ -69,8 +69,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .table-card{padding:8px 8px}
 .cert-table{width:100%;border-collapse:collapse}
 .cert-table th{text-align:left;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding:12px 14px;border-bottom:1px solid #ece3d7}
-.cert-table td{padding:14px;border-bottom:1px solid #f1e9de;vertical-align:top}
+.cert-table td{padding:14px;border-bottom:1px solid #f1e9de;vertical-align:middle}
 .cert-table tr:last-child td{border-bottom:0}
+.cert-id{font-size:.8rem;color:var(--mute);margin-top:2px}
+.cert-thumb-btn{display:inline-flex;align-items:center;gap:10px;border:0;background:#fff;padding:6px 12px 6px 6px;border-radius:14px;box-shadow:var(--sh);cursor:pointer;transition:transform .2s}
+.cert-thumb-btn:hover{transform:translateY(-2px)}
+.cert-thumb{width:56px;height:40px;object-fit:cover;border-radius:9px;border:1px solid #ece3d7}
+.cert-modal-box{width:min(820px,100%)}
+.cert-modal-img{border:1px solid #ece3d7;box-shadow:0 8px 24px rgba(120,90,60,.12)}
 
 /* PROJECTS */
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
