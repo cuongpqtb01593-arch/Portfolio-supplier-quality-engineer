@@ -79,10 +79,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .project{text-align:left;border:0;cursor:pointer;display:flex;flex-direction:column;gap:6px;font:inherit}
 .thumb{height:130px;border-radius:16px;margin-bottom:8px;background:linear-gradient(135deg,#9cc5e8,#a8d5ba);display:grid;place-items:center;overflow:hidden;padding:8px}
 .thumb img{width:100%;height:100%;object-fit:cover}
-.thumb-demo{background:linear-gradient(135deg,#243447,#3b5b7a 55%,#5b8cc4)}
-.thumb-demo-inner{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:#fff}
-.thumb-demo-badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:4px 12px;border-radius:99px;font-size:.75rem;font-weight:700;letter-spacing:.08em}
-.thumb-demo-sub{font-size:.78rem;opacity:.9}
+.thumb-demo{position:relative;height:165px;padding:0;background:#eef1f5;border:1px solid rgba(120,90,60,.12)}
+.thumb-preview{position:absolute;top:0;left:0;width:320%;height:320%;border:0;transform:scale(.3125);transform-origin:top left;pointer-events:none;background:#fff}
 .project small,.modal small{color:var(--acc2);font-weight:600}
 .project p{font-size:.9rem}
 .project-result{font-size:.88rem;margin-top:4px}

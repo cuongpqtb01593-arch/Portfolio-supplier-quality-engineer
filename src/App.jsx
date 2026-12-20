@@ -278,10 +278,14 @@ export default function App() {
                     {p.image ? (
                       <img src={p.image} alt="" />
                     ) : p.demoUrl ? (
-                      <div className="thumb-demo-inner">
-                        <span className="thumb-demo-badge">LIVE DEMO</span>
-                        <span className="thumb-demo-sub">{p.tools.slice(0, 3).join(' · ')}</span>
-                      </div>
+                      <iframe
+                        className="thumb-preview"
+                        src={p.demoUrl}
+                        title={tr(p.title)}
+                        loading="lazy"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                      />
                     ) : (
                       show && <span className="ph">[{t.missing}: image]</span>
                     )}
