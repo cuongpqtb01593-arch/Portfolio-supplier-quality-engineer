@@ -37,6 +37,7 @@ export const ui = {
   send: 'Send message',
   sending: 'Sending...',
   sent: 'Message sent! Thank you for reaching out.',
+  formError: 'Could not send message right now. Please try again or email directly:',
   copyBtn: 'Copy',
   copied: 'Copied!',
   copyHint: 'Click to copy',

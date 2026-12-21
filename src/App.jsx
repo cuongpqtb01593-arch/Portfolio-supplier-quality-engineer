@@ -86,7 +86,7 @@ export default function App() {
   const [open, setOpen] = useState(null)
   const [openCert, setOpenCert] = useState(null)
   const [copied, setCopied] = useState(false)
-  const [formState, setFormState] = useState('idle') // 'idle' | 'sending' | 'sent'
+  const [formState, setFormState] = useState('idle') // 'idle' | 'sending' | 'sent' | 'error'
 
   const cats = useMemo(() => [...new Set(projects.map((p) => p.category))], [])
   const list = projects.filter((p) => filter === '__all' || p.category === filter)
@@ -140,15 +140,9 @@ export default function App() {
         setFormState('sent')
         return
       }
-      throw new Error('Not hosted on Netlify Forms')
+      setFormState('error')
     } catch {
-      const name = data.get('name') || ''
-      const email = data.get('email') || ''
-      const message = data.get('message') || ''
-      const subject = encodeURIComponent(`Portfolio contact from ${name}`)
-      const body = encodeURIComponent(`From: ${name} (${email})\n\n${message}`)
-      window.location.href = `mailto:${contact.email}?subject=${subject}&body=${body}`
-      setFormState('idle')
+      setFormState('error')
     }
   }
 
@@ -161,6 +155,7 @@ export default function App() {
 
   const showCerts = S.certifications && (certifications.length > 0 || show)
   const showRefs = S.references && references?.note
+  const visibleSocials = (contact.socials || []).filter((s) => s.url || show)
 
   const navItems = [
     S.about && ['#about', t.nav.about],
@@ -276,10 +271,18 @@ export default function App() {
                           {c.credentialId && <div className="cert-id">{c.credentialId}</div>}
                         </td>
                         <td data-label={t.certCols[1]}>
-                          <Field value={c.issuer} label={t.certCols[1]} />
+                          {!isEmpty(c.issuer) || show ? (
+                            <Field value={c.issuer} label={t.certCols[1]} />
+                          ) : (
+                            <span className="muted">—</span>
+                          )}
                         </td>
                         <td data-label={t.certCols[2]}>
-                          <Field value={c.year} label={t.certCols[2]} />
+                          {!isEmpty(c.year) || show ? (
+                            <Field value={c.year} label={t.certCols[2]} />
+                          ) : (
+                            <span className="muted">—</span>
+                          )}
                         </td>
                         <td data-label={t.certCols[3]}>
                           {c.image ? (
@@ -301,8 +304,10 @@ export default function App() {
                             <a className="link" href={c.url} target="_blank" rel="noreferrer">
                               {t.verify}
                             </a>
-                          ) : (
+                          ) : show ? (
                             <Field value={null} label="certificate" />
+                          ) : (
+                            <span className="muted">—</span>
                           )}
                         </td>
                       </tr>
@@ -330,32 +335,36 @@ export default function App() {
             <div className="grid">
               {list.map((p) => (
                 <Tilt key={p.id} as="button" className="card project" onClick={() => setOpen(p)}>
-                  <div className={`thumb ${p.demoUrl ? 'thumb-demo' : ''}`}>
-                    {p.image ? (
-                      <img src={p.image} alt={p.title} />
-                    ) : p.demoUrl ? (
-                      <iframe
-                        className="thumb-preview"
-                        src={p.demoUrl}
-                        title={p.title}
-                        loading="lazy"
-                        tabIndex={-1}
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      show && <span className="ph">[{t.missing}: image]</span>
-                    )}
-                  </div>
+                  {(p.image || p.demoUrl || show) && (
+                    <div className={`thumb ${p.demoUrl ? 'thumb-demo' : ''}`}>
+                      {p.image ? (
+                        <img src={p.image} alt={p.title} />
+                      ) : p.demoUrl ? (
+                        <iframe
+                          className="thumb-preview"
+                          src={p.demoUrl}
+                          title={p.title}
+                          loading="lazy"
+                          tabIndex={-1}
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        show && <span className="ph">[{t.missing}: image]</span>
+                      )}
+                    </div>
+                  )}
                   <small>{p.category}</small>
                   <h4>{p.title}</h4>
                   <p className="muted">{p.context}</p>
                   <div className="tags small">
                     {p.tools.map((x) => <span key={x}>{x}</span>)}
                   </div>
-                  <div className="project-result">
-                    <b>{t.result}: </b>
-                    <Field value={p.result} label={t.result} />
-                  </div>
+                  {(!isEmpty(p.result) || show) && (
+                    <div className="project-result">
+                      <b>{t.result}: </b>
+                      <Field value={p.result} label={t.result} />
+                    </div>
+                  )}
                   <span className="link">{p.demoUrl ? t.liveDemo : t.details} →</span>
                 </Tilt>
               ))}
@@ -419,9 +428,15 @@ export default function App() {
                 name="contact"
                 method="POST"
                 data-netlify="true"
+                netlify-honeypot="bot-field"
                 onSubmit={handleContactSubmit}
               >
                 <input type="hidden" name="form-name" value="contact" />
+                <p hidden>
+                  <label>
+                    Don&apos;t fill this out: <input name="bot-field" />
+                  </label>
+                </p>
                 <input name="name" placeholder={t.formName} aria-label={t.formName} required />
                 <input name="email" type="email" placeholder={t.formEmail} aria-label={t.formEmail} required />
                 <textarea name="message" rows="4" placeholder={t.formMsg} aria-label={t.formMsg} required />
@@ -429,6 +444,12 @@ export default function App() {
                   {formState === 'sending' ? t.sending : t.send}
                 </button>
                 {formState === 'sent' && <p className="form-ok" role="status">{t.sent}</p>}
+                {formState === 'error' && (
+                  <p className="form-err" role="alert">
+                    {t.formError}{' '}
+                    <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                  </p>
+                )}
               </form>
               <div className="card contact-info">
                 <h4>Email</h4>
@@ -446,16 +467,16 @@ export default function App() {
                 <Field as="div" className="muted" value={profile.location} label={t.location} />
                 <h4>CV</h4>
                 <CvButton className="btn small" />
-                {contact.socials?.length > 0 && (
+                {visibleSocials.length > 0 && (
                   <>
                     <h4>{t.socials}</h4>
                     <div className="tags">
-                      {contact.socials.map((s) =>
+                      {visibleSocials.map((s) =>
                         s.url ? (
                           <a key={s.label} href={s.url} target="_blank" rel="noreferrer">{s.label}</a>
-                        ) : show ? (
+                        ) : (
                           <span key={s.label} className="ph">{s.label}: [{t.missing}]</span>
-                        ) : null
+                        )
                       )}
                     </div>
                   </>
@@ -502,11 +523,13 @@ export default function App() {
                   <ul>{open.process.map((x) => <li key={x}>{x}</li>)}</ul>
                 )}
               </div>
-              <div className="qa-step">
-                <span className="qa-num">3</span>
-                <h5>{t.result}</h5>
-                <Field as="p" value={open.result} label={t.result} />
-              </div>
+              {(!isEmpty(open.result) || show) && (
+                <div className="qa-step">
+                  <span className="qa-num">3</span>
+                  <h5>{t.result}</h5>
+                  <Field as="p" value={open.result} label={t.result} />
+                </div>
+              )}
             </div>
             <div className="tags small">
               {open.tools.map((x) => <span key={x}>{x}</span>)}

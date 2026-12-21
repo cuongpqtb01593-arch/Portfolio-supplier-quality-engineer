@@ -5,7 +5,7 @@
 // =====================================================================
 
 export const settings = {
-  showPlaceholders: true, // false = hide any missing/pending fields
+  showPlaceholders: false, // false = hide any missing/pending fields
   enable3D: true, // false = always use static illustration instead of 3D
   sections: {
     about: true,
