@@ -27,7 +27,7 @@ export const profile = {
   about:
     'Supplier Quality Engineer experienced in metal, plastic and assembly commodities. Skilled in APQP/PPAP, supplier audits and 8D root cause analysis, with a focus on supplier development and continuous improvement.',
   // Portrait photo: place file in public/ and set path e.g. '/avatar.jpg'. null = show initials.
-  avatar: null,
+  avatar: '/images/avatar.jpg',
   location: 'Bien Hoa City, Dong Nai, Vietnam',
   highlights: [
     { value: '6+', label: 'Years in quality (since Oct 2020)' },
@@ -53,6 +53,10 @@ export const skills = [
   {
     group: 'Problem Solving',
     items: ['8D', '7 QC Tools', '5 Why', 'Fishbone'],
+  },
+  {
+    group: 'Data & Tools',
+    items: ['Power BI (PBI)', 'AI Tools'],
   },
   {
     group: 'Soft Skills',
