@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import HeroVisual from './HeroVisual.jsx'
 import {
   settings,
   profile,
@@ -88,7 +87,7 @@ export default function App() {
   const [copied, setCopied] = useState(false)
   const [formState, setFormState] = useState('idle') // 'idle' | 'sending' | 'sent' | 'error'
   const [activeNav, setActiveNav] = useState('top')
-  const [navMode, setNavMode] = useState('hero') // 'hero' | 'hero-scrolled' | 'light'
+  const [navScrolled, setNavScrolled] = useState(false)
   const [scrollHintHidden, setScrollHintHidden] = useState(false)
 
   const navLinksRef = useRef(null)
@@ -175,15 +174,7 @@ export default function App() {
         progressRef.current.style.transform = `scaleX(${progress})`
       }
 
-      const heroBottom = heroRef.current ? heroRef.current.offsetHeight - 72 : 520
-      if (y < 24) {
-        setNavMode('hero')
-      } else if (y < heroBottom) {
-        setNavMode('hero-scrolled')
-      } else {
-        setNavMode('light')
-      }
-
+      setNavScrolled(y > 20)
       setScrollHintHidden(y > 70)
 
       // Smooth bidirectional Hero parallax
@@ -362,7 +353,7 @@ export default function App() {
       <div className="scroll-progress" ref={progressRef} aria-hidden="true" />
       <a className="skip" href="#main">Skip to content</a>
 
-      <nav className={`nav nav-${navMode}`}>
+      <nav className={`nav ${navScrolled ? 'nav-scrolled' : ''}`}>
         <a href="#top" className="brand" onClick={() => handleNavClick('top')}>
           {profile.name}<span className="brand-dot">.</span>
         </a>
@@ -452,9 +443,19 @@ export default function App() {
             )}
           </div>
 
-          <div className="hero-3d" ref={heroVisualRef}>
-            <div className="hero-3d-glow" aria-hidden="true" />
-            <HeroVisual enabled={settings.enable3D} label={t.fallback3d} />
+          <div className="hero-portrait-col" ref={heroVisualRef}>
+            <div className="hero-portrait-glow" aria-hidden="true" />
+            <div className="hero-portrait-frame">
+              {profile.avatar ? (
+                <img
+                  src={profile.avatar}
+                  alt={profile.name}
+                  className="hero-portrait-img"
+                />
+              ) : (
+                <span className="hero-portrait-initials">{initials}</span>
+              )}
+            </div>
             <div className="hero-role-overlay" aria-hidden="true">
               <span className="hero-role-sub">SUPPLIER QUALITY</span>
               <span className="hero-role-main">ENGINEER</span>
