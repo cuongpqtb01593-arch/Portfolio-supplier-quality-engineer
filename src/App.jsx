@@ -15,6 +15,76 @@ import { ui as t } from './data/ui.js'
 const isEmpty = (v) =>
   v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0)
 
+/* Minimal crisp inline SVG icons (16px stroke-based) */
+function Icon({ name, size = 16, className = '' }) {
+  const props = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    className: `ui-icon ${className}`.trim(),
+    'aria-hidden': true,
+  }
+  switch (name) {
+    case 'dashboard':
+      return <svg {...props}><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></svg>
+    case 'apqp':
+      return <svg {...props}><polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" /></svg>
+    case 'audit':
+      return <svg {...props}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" /></svg>
+    case 'scar':
+      return <svg {...props}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /><line x1="12" y1="3" x2="12" y2="5" /><line x1="12" y1="19" x2="12" y2="21" /><line x1="3" y1="12" x2="5" y2="12" /><line x1="19" y1="12" x2="21" y2="12" /></svg>
+    case 'data':
+      return <svg {...props}><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>
+    case 'users':
+      return <svg {...props}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+    case 'globe':
+      return <svg {...props}><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>
+    case 'award':
+      return <svg {...props}><circle cx="12" cy="8" r="6" /><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" /></svg>
+    case 'briefcase':
+      return <svg {...props}><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>
+    case 'grad':
+      return <svg {...props}><path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" /></svg>
+    case 'mail':
+      return <svg {...props}><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
+    case 'phone':
+      return <svg {...props}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+    case 'pin':
+      return <svg {...props}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
+    case 'file':
+      return <svg {...props}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></svg>
+    case 'arrow-up-right':
+      return <svg {...props}><line x1="7" y1="17" x2="17" y2="7" /><polyline points="7 7 17 7 17 17" /></svg>
+    case 'user':
+    default:
+      return <svg {...props}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+  }
+}
+
+const getProjectMeta = (category = '') => {
+  const c = category.toLowerCase()
+  if (c.includes('dashboard')) return { icon: 'dashboard', theme: 'theme-teal' }
+  if (c.includes('apqp')) return { icon: 'apqp', theme: 'theme-blue' }
+  if (c.includes('audit')) return { icon: 'audit', theme: 'theme-emerald' }
+  if (c.includes('8d') || c.includes('scar')) return { icon: 'scar', theme: 'theme-amber' }
+  return { icon: 'data', theme: 'theme-indigo' }
+}
+
+const getSkillIcon = (group = '') => {
+  const g = group.toLowerCase()
+  if (g.includes('supplier') || g.includes('quality')) return 'audit'
+  if (g.includes('problem')) return 'scar'
+  if (g.includes('data') || g.includes('tool')) return 'data'
+  if (g.includes('soft')) return 'users'
+  if (g.includes('lang')) return 'globe'
+  return 'apqp'
+}
+
 function Tilt({ children, className = '', as: Tag = 'div', ...rest }) {
   const rectRef = useRef(null)
   const rafRef = useRef(0)
@@ -82,6 +152,7 @@ export default function App() {
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [filter, setFilter] = useState('__all')
+  const [activeProjId, setActiveProjId] = useState(projects[0]?.id || null)
   const [open, setOpen] = useState(null)
   const [openCert, setOpenCert] = useState(null)
   const [copied, setCopied] = useState(false)
@@ -102,7 +173,17 @@ export default function App() {
   const clickTimerRef = useRef(0)
 
   const cats = useMemo(() => [...new Set(projects.map((p) => p.category))], [])
-  const list = projects.filter((p) => filter === '__all' || p.category === filter)
+  const list = useMemo(
+    () => projects.filter((p) => filter === '__all' || p.category === filter),
+    [filter]
+  )
+
+  // Ensure an active card is always selected when filter changes
+  useEffect(() => {
+    if (!list.some((p) => p.id === activeProjId)) {
+      setActiveProjId(list[0]?.id || null)
+    }
+  }, [list, activeProjId])
 
   const showCerts = S.certifications && (certifications.length > 0 || show)
   const showRefs = S.references && references?.note
@@ -160,7 +241,7 @@ export default function App() {
     }
   }, [activeNav, moveNavPill])
 
-  // Scroll Spy + Scroll Progress + Adaptive Navbar + Hero Parallax
+  // Scroll Spy + Scroll Progress + Header + Hero Parallax
   useEffect(() => {
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     let ticking = false
@@ -373,11 +454,7 @@ export default function App() {
 
           {contact.cvUrl && (
             <a className="nav-cv-btn" href={contact.cvUrl} target="_blank" rel="noreferrer" download>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                <polyline points="15 3 21 3 21 9" />
-                <line x1="10" y1="14" x2="21" y2="3" />
-              </svg>
+              <Icon name="arrow-up-right" size={13} />
               <span>{t.downloadCv}</span>
             </a>
           )}
@@ -410,7 +487,10 @@ export default function App() {
                   {profile.highlights[0].value} {profile.highlights[0].label}
                 </span>
               )}
-              <span className="pill hero-pill">Supplier Quality · APQP · PPAP · 8D</span>
+              <span className="pill hero-pill">
+                <Icon name="audit" size={13} />
+                Supplier Quality · APQP · PPAP · 8D
+              </span>
             </div>
 
             <h1 className="hero-enter" style={{ '--delay': '80ms' }}>
@@ -476,7 +556,10 @@ export default function App() {
       <main id="main">
         {S.about && (
           <section id="about" className="section">
-            <h3 className="title reveal">{t.aboutTitle}</h3>
+            <h3 className="title reveal">
+              <span className="title-icon"><Icon name="user" size={18} /></span>
+              {t.aboutTitle}
+            </h3>
             <div className="about-wrap reveal">
               <div className="avatar">
                 {profile.avatar ? <img src={profile.avatar} alt={profile.name} /> : <span>{initials}</span>}
@@ -500,7 +583,10 @@ export default function App() {
                 {skills.map((g, i) => (
                   <div key={i} className="reveal" style={{ '--stagger': i % 3 }}>
                     <Tilt className="card">
-                      <h4>{g.group}</h4>
+                      <h4 className="skill-group-title">
+                        <span className="mini-icon"><Icon name={getSkillIcon(g.group)} size={15} /></span>
+                        {g.group}
+                      </h4>
                       <div className="tags">
                         {g.items.map((it, j) => <span key={j}>{it}</span>)}
                       </div>
@@ -514,7 +600,10 @@ export default function App() {
 
         {showCerts && (
           <section id="certifications" className="section">
-            <h3 className="title reveal">{t.certTitle}</h3>
+            <h3 className="title reveal">
+              <span className="title-icon"><Icon name="award" size={18} /></span>
+              {t.certTitle}
+            </h3>
             {certifications.length === 0 ? (
               <Field as="p" value={null} label={t.certTitle} />
             ) : (
@@ -581,62 +670,135 @@ export default function App() {
 
         {S.projects && (
           <section id="projects" className="section">
-            <h3 className="title reveal">{t.projectsTitle}</h3>
+            <h3 className="title reveal">
+              <span className="title-icon"><Icon name="dashboard" size={18} /></span>
+              {t.projectsTitle}
+            </h3>
+
             <div className="filters reveal">
               <button className={filter === '__all' ? 'on' : ''} onClick={() => setFilter('__all')}>
-                {t.all}
+                {t.all} ({projects.length})
               </button>
-              {cats.map((c) => (
-                <button key={c} className={c === filter ? 'on' : ''} onClick={() => setFilter(c)}>
-                  {c}
-                </button>
-              ))}
+              {cats.map((c) => {
+                const { icon } = getProjectMeta(c)
+                return (
+                  <button key={c} className={c === filter ? 'on' : ''} onClick={() => setFilter(c)}>
+                    <Icon name={icon} size={13} />
+                    <span>{c}</span>
+                  </button>
+                )
+              })}
             </div>
-            <div className="grid">
-              {list.map((p, idx) => (
-                <div key={p.id} className="reveal project-reveal" style={{ '--stagger': idx % 3 }}>
-                  <Tilt as="button" className="card project" onClick={() => setOpen(p)}>
-                    {(p.image || p.demoUrl || show) && (
-                      <div className={`thumb ${p.demoUrl ? 'thumb-demo' : ''}`}>
-                        {p.image ? (
-                          <img src={p.image} alt={p.title} />
-                        ) : p.demoUrl ? (
-                          <iframe
-                            className="thumb-preview"
-                            src={p.demoUrl}
-                            title={p.title}
-                            loading="lazy"
-                            tabIndex={-1}
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          show && <span className="ph">[{t.missing}: image]</span>
-                        )}
-                      </div>
-                    )}
-                    <small>{p.category}</small>
-                    <h4>{p.title}</h4>
-                    <p className="muted">{p.context}</p>
-                    <div className="tags small">
-                      {p.tools.map((x) => <span key={x}>{x}</span>)}
+
+            {/* Compact Expanding Horizontal Accordion Gallery */}
+            <div className="proj-accordion reveal" role="list">
+              {list.map((p, idx) => {
+                const isActive = p.id === activeProjId
+                const { icon, theme } = getProjectMeta(p.category)
+                const num = String(idx + 1).padStart(2, '0')
+                return (
+                  <article
+                    key={p.id}
+                    role="listitem"
+                    className={`proj-panel ${theme} ${isActive ? 'is-active' : ''}`}
+                    onClick={() => {
+                      if (!isActive) setActiveProjId(p.id)
+                    }}
+                    onMouseEnter={() => {
+                      if (window.matchMedia?.('(hover: hover)').matches) {
+                        setActiveProjId(p.id)
+                      }
+                    }}
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        if (isActive) setOpen(p)
+                        else setActiveProjId(p.id)
+                      }
+                    }}
+                  >
+                    {/* Visual Backdrop (Live dashboard iframe preview or clean themed surface) */}
+                    <div className="proj-panel-bg" aria-hidden="true">
+                      {p.image ? (
+                        <img src={p.image} alt="" className="proj-bg-img" />
+                      ) : p.demoUrl ? (
+                        <iframe
+                          className="proj-bg-iframe"
+                          src={p.demoUrl}
+                          title={p.title}
+                          loading="lazy"
+                          tabIndex={-1}
+                        />
+                      ) : (
+                        <div className="proj-bg-pattern">
+                          <Icon name={icon} size={130} className="proj-bg-watermark" />
+                        </div>
+                      )}
+                      <div className="proj-panel-scrim" />
                     </div>
-                    {(!isEmpty(p.result) || show) && (
-                      <div className="project-result">
-                        <b>{t.result}: </b>
-                        <Field value={p.result} label={t.result} />
+
+                    {/* Collapsed Vertical Strip Content */}
+                    <div className="proj-strip-meta">
+                      <span className="proj-strip-icon">
+                        <Icon name={icon} size={16} />
+                      </span>
+                      <span className="proj-strip-title">{p.title}</span>
+                      <span className="proj-strip-num">{num}</span>
+                    </div>
+
+                    {/* Expanded Card Content */}
+                    <div className="proj-panel-content">
+                      <div className="proj-panel-top">
+                        <span className="proj-cat-badge">
+                          <Icon name={icon} size={13} />
+                          <span>{p.category}</span>
+                        </span>
+                        <span className="proj-panel-num">{num}</span>
                       </div>
-                    )}
-                    <span className="link">{p.demoUrl ? t.liveDemo : t.details} →</span>
-                  </Tilt>
-                </div>
-              ))}
+
+                      <div className="proj-panel-bottom">
+                        <h4>{p.title}</h4>
+                        <p className="proj-panel-desc">{p.context}</p>
+
+                        <div className="proj-panel-tags">
+                          {p.tools.map((x) => <span key={x}>{x}</span>)}
+                        </div>
+
+                        <div className="proj-panel-footer">
+                          {(!isEmpty(p.result) || show) && (
+                            <span className="proj-panel-result">
+                              <span className="result-dot" aria-hidden="true" />
+                              <Field value={p.result} label={t.result} />
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            className="proj-open-btn"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setOpen(p)
+                            }}
+                          >
+                            <span>{p.demoUrl ? t.liveDemo : t.details}</span>
+                            <Icon name="arrow-up-right" size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                )
+              })}
             </div>
           </section>
         )}
 
         {S.experience && (
           <section id="experience" className="section">
-            <h3 className="title reveal">{t.experienceTitle}</h3>
+            <h3 className="title reveal">
+              <span className="title-icon"><Icon name="briefcase" size={18} /></span>
+              {t.experienceTitle}
+            </h3>
             <div className="timeline">
               {experience.map((e, i) => (
                 <div key={e.place} className="tl-item reveal" style={{ '--stagger': i }}>
@@ -657,7 +819,10 @@ export default function App() {
           <section id="education" className="section two-col">
             {S.education && (
               <div className="reveal">
-                <h3 className="title">{t.educationTitle}</h3>
+                <h3 className="title">
+                  <span className="title-icon"><Icon name="grad" size={18} /></span>
+                  {t.educationTitle}
+                </h3>
                 {education.map((ed, i) => (
                   <Tilt key={i} className="card">
                     <h4>{ed.school}</h4>
@@ -672,7 +837,10 @@ export default function App() {
             )}
             {showRefs && (
               <div className="reveal" style={{ '--stagger': 1 }}>
-                <h3 className="title">{t.referencesTitle}</h3>
+                <h3 className="title">
+                  <span className="title-icon"><Icon name="users" size={18} /></span>
+                  {t.referencesTitle}
+                </h3>
                 <div className="card">
                   <p className="muted">{references.note}</p>
                 </div>
@@ -683,7 +851,10 @@ export default function App() {
 
         {S.contact && (
           <section id="contact" className="section">
-            <h3 className="title reveal">{t.contactTitle}</h3>
+            <h3 className="title reveal">
+              <span className="title-icon"><Icon name="mail" size={18} /></span>
+              {t.contactTitle}
+            </h3>
             <div className="contact">
               <form
                 className="card reveal"
@@ -714,24 +885,24 @@ export default function App() {
                 )}
               </form>
               <div className="card contact-info reveal" style={{ '--stagger': 1 }}>
-                <h4>Email</h4>
+                <h4 className="info-label"><Icon name="mail" size={14} /> Email</h4>
                 <button type="button" className="btn ghost email" onClick={copy} title={t.copyHint}>
                   <span>{contact.email}</span>
                   <span className="copy-badge">{copied ? t.copied : t.copyBtn}</span>
                 </button>
-                <h4>{t.phone}</h4>
+                <h4 className="info-label"><Icon name="phone" size={14} /> {t.phone}</h4>
                 {contact.phone ? (
                   <a className="link" href={`tel:${contact.phone}`}>{contact.phone}</a>
                 ) : (
                   <Field value={null} label={t.phone} />
                 )}
-                <h4>{t.location}</h4>
+                <h4 className="info-label"><Icon name="pin" size={14} /> {t.location}</h4>
                 <Field as="div" className="muted" value={profile.location} label={t.location} />
-                <h4>CV</h4>
+                <h4 className="info-label"><Icon name="file" size={14} /> CV</h4>
                 <CvButton className="btn small" />
                 {visibleSocials.length > 0 && (
                   <>
-                    <h4>{t.socials}</h4>
+                    <h4 className="info-label"><Icon name="globe" size={14} /> {t.socials}</h4>
                     <div className="tags">
                       {visibleSocials.map((s) =>
                         s.url ? (
