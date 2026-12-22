@@ -60,6 +60,10 @@ function Icon({ name, size = 16, className = '' }) {
       return <svg {...props}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></svg>
     case 'arrow-up-right':
       return <svg {...props}><line x1="7" y1="17" x2="17" y2="7" /><polyline points="7 7 17 7 17 17" /></svg>
+    case 'sun':
+      return <svg {...props}><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg>
+    case 'moon':
+      return <svg {...props}><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
     case 'user':
     default:
       return <svg {...props}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
@@ -160,6 +164,24 @@ export default function App() {
   const [activeNav, setActiveNav] = useState('top')
   const [navScrolled, setNavScrolled] = useState(false)
   const [scrollHintHidden, setScrollHintHidden] = useState(false)
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'
+    } catch {
+      return 'light'
+    }
+  })
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem('theme', theme)
+    } catch { /* ignore */ }
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#060a09' : '#f8fafc')
+  }, [theme])
+
+  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
 
   const navLinksRef = useRef(null)
   const navPillRef = useRef(null)
@@ -452,6 +474,16 @@ export default function App() {
             ))}
           </div>
 
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          >
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={15} />
+          </button>
+
           {contact.cvUrl && (
             <a className="nav-cv-btn" href={contact.cvUrl} target="_blank" rel="noreferrer" download>
               <Icon name="arrow-up-right" size={13} />
@@ -525,7 +557,8 @@ export default function App() {
             <div className="hero-portrait-frame">
               {profile.avatar ? (
                 <img
-                  src={profile.avatar}
+                  src="/images/avatar-cutout.png"
+                  onError={(e) => { e.currentTarget.src = profile.avatar }}
                   alt={profile.name}
                   className="hero-portrait-img"
                 />
