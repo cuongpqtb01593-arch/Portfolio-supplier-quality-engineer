@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import HeroVisual from './HeroVisual.jsx'
 import {
   settings,
@@ -87,9 +87,187 @@ export default function App() {
   const [openCert, setOpenCert] = useState(null)
   const [copied, setCopied] = useState(false)
   const [formState, setFormState] = useState('idle') // 'idle' | 'sending' | 'sent' | 'error'
+  const [activeNav, setActiveNav] = useState('top')
+  const [navMode, setNavMode] = useState('hero') // 'hero' | 'hero-scrolled' | 'light'
+  const [scrollHintHidden, setScrollHintHidden] = useState(false)
+
+  const navLinksRef = useRef(null)
+  const navPillRef = useRef(null)
+  const navItemRefs = useRef({})
+  const progressRef = useRef(null)
+  const heroRef = useRef(null)
+  const watermarkRef = useRef(null)
+  const heroTextRef = useRef(null)
+  const heroVisualRef = useRef(null)
+  const clickLockRef = useRef(false)
+  const clickTimerRef = useRef(0)
 
   const cats = useMemo(() => [...new Set(projects.map((p) => p.category))], [])
   const list = projects.filter((p) => filter === '__all' || p.category === filter)
+
+  const showCerts = S.certifications && (certifications.length > 0 || show)
+  const showRefs = S.references && references?.note
+  const visibleSocials = (contact.socials || []).filter((s) => s.url || show)
+
+  const navItems = useMemo(
+    () =>
+      [
+        ['top', t.nav.home],
+        S.about && ['about', t.nav.about],
+        showCerts && ['certifications', t.nav.certifications],
+        S.projects && ['projects', t.nav.projects],
+        S.experience && ['experience', t.nav.experience],
+        S.contact && ['contact', t.nav.contact],
+      ].filter(Boolean),
+    [S.about, showCerts, S.projects, S.experience, S.contact]
+  )
+
+  // Move sliding rounded pill to active nav link
+  const moveNavPill = useCallback((id) => {
+    const container = navLinksRef.current
+    const pill = navPillRef.current
+    const link = navItemRefs.current[id]
+    if (!container || !pill || !link) return
+    const cRect = container.getBoundingClientRect()
+    const lRect = link.getBoundingClientRect()
+    if (lRect.width === 0) return
+    pill.style.width = `${lRect.width}px`
+    pill.style.transform = `translateX(${lRect.left - cRect.left - 5}px)`
+    pill.style.opacity = '1'
+  }, [])
+
+  useEffect(() => {
+    moveNavPill(activeNav)
+  }, [activeNav, moveNavPill])
+
+  // Keep pill aligned on resize & web font load
+  useEffect(() => {
+    const sync = () => moveNavPill(activeNav)
+    window.addEventListener('resize', sync)
+    window.addEventListener('load', sync)
+    let ro
+    if (typeof ResizeObserver !== 'undefined' && navLinksRef.current) {
+      ro = new ResizeObserver(sync)
+      ro.observe(navLinksRef.current)
+      Object.values(navItemRefs.current).forEach((el) => el && ro.observe(el))
+    }
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(sync)
+    }
+    return () => {
+      window.removeEventListener('resize', sync)
+      window.removeEventListener('load', sync)
+      ro?.disconnect()
+    }
+  }, [activeNav, moveNavPill])
+
+  // Scroll Spy + Scroll Progress + Adaptive Navbar + Hero Parallax
+  useEffect(() => {
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    let ticking = false
+
+    const update = () => {
+      const y = window.scrollY
+      const docH = document.documentElement.scrollHeight - window.innerHeight
+      const progress = docH > 0 ? Math.min(y / docH, 1) : 0
+
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${progress})`
+      }
+
+      const heroBottom = heroRef.current ? heroRef.current.offsetHeight - 72 : 520
+      if (y < 24) {
+        setNavMode('hero')
+      } else if (y < heroBottom) {
+        setNavMode('hero-scrolled')
+      } else {
+        setNavMode('light')
+      }
+
+      setScrollHintHidden(y > 70)
+
+      // Smooth bidirectional Hero parallax
+      if (!reduceMotion && y < window.innerHeight * 1.25) {
+        const ratio = Math.min(y / window.innerHeight, 1)
+        if (watermarkRef.current) {
+          watermarkRef.current.style.transform = `translate(-50%, calc(-50% + ${y * 0.2}px)) scale(${1 + ratio * 0.04})`
+        }
+        if (heroVisualRef.current) {
+          heroVisualRef.current.style.transform = `translateY(${y * 0.1}px)`
+        }
+        if (heroTextRef.current) {
+          heroTextRef.current.style.transform = `translateY(${y * 0.05}px)`
+          heroTextRef.current.style.opacity = `${Math.max(1 - ratio * 0.45, 0.45)}`
+        }
+      }
+
+      // Scroll Spy
+      if (!clickLockRef.current) {
+        const probe = y + window.innerHeight * 0.34
+        let current = navItems[0]?.[0] || 'top'
+        for (const [id] of navItems) {
+          const el = document.getElementById(id)
+          if (el && probe >= el.offsetTop) {
+            current = id
+          }
+        }
+        if (y + window.innerHeight >= document.documentElement.scrollHeight - 40) {
+          current = navItems[navItems.length - 1]?.[0] || current
+        }
+        setActiveNav(current)
+      }
+
+      ticking = false
+    }
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true
+        requestAnimationFrame(update)
+      }
+    }
+
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      clearTimeout(clickTimerRef.current)
+    }
+  }, [navItems])
+
+  // Bidirectional Scroll Reveal (Scroll Up & Scroll Down)
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll('.reveal'))
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+    if (reduceMotion || typeof IntersectionObserver === 'undefined') {
+      els.forEach((el) => el.classList.add('is-visible'))
+      return
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const el = entry.target
+          if (entry.isIntersecting) {
+            el.classList.add('is-visible')
+            el.classList.remove('above-view')
+          } else {
+            el.classList.remove('is-visible')
+            if (entry.boundingClientRect.top < 0) {
+              el.classList.add('above-view')
+            } else {
+              el.classList.remove('above-view')
+            }
+          }
+        })
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -5% 0px' }
+    )
+
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [filter])
 
   useEffect(() => {
     const onKey = (e) => {
@@ -106,6 +284,16 @@ export default function App() {
   useEffect(() => {
     document.body.style.overflow = open || openCert ? 'hidden' : ''
   }, [open, openCert])
+
+  const handleNavClick = (id) => {
+    setMenuOpen(false)
+    setActiveNav(id)
+    clickLockRef.current = true
+    clearTimeout(clickTimerRef.current)
+    clickTimerRef.current = setTimeout(() => {
+      clickLockRef.current = false
+    }, 750)
+  }
 
   const copy = async () => {
     try {
@@ -153,17 +341,10 @@ export default function App() {
     .map((w) => w[0])
     .join('')
 
-  const showCerts = S.certifications && (certifications.length > 0 || show)
-  const showRefs = S.references && references?.note
-  const visibleSocials = (contact.socials || []).filter((s) => s.url || show)
-
-  const navItems = [
-    S.about && ['#about', t.nav.about],
-    showCerts && ['#certifications', t.nav.certifications],
-    S.projects && ['#projects', t.nav.projects],
-    S.experience && ['#experience', t.nav.experience],
-    S.contact && ['#contact', t.nav.contact],
-  ].filter(Boolean)
+  const heroCoreSkills = useMemo(
+    () => skills.flatMap((g) => g.items).slice(0, 6),
+    []
+  )
 
   const CvButton = ({ className = 'btn' }) =>
     contact.cvUrl ? (
@@ -178,19 +359,43 @@ export default function App() {
 
   return (
     <>
+      <div className="scroll-progress" ref={progressRef} aria-hidden="true" />
       <a className="skip" href="#main">Skip to content</a>
-      <nav className="nav">
-        <a href="#top" className="brand">{profile.name}</a>
+
+      <nav className={`nav nav-${navMode}`}>
+        <a href="#top" className="brand" onClick={() => handleNavClick('top')}>
+          {profile.name}<span className="brand-dot">.</span>
+        </a>
+
         <div className="nav-right">
-          <div className={`nav-links ${menuOpen ? 'open' : ''}`}>
-            {navItems.map(([href, label]) => (
-              <a key={href} href={href} onClick={() => setMenuOpen(false)}>
+          <div className={`nav-links ${menuOpen ? 'open' : ''}`} ref={navLinksRef}>
+            <span className="nav-pill" ref={navPillRef} aria-hidden="true" />
+            {navItems.map(([id, label]) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                ref={(el) => { navItemRefs.current[id] = el }}
+                className={activeNav === id ? 'active' : ''}
+                onClick={() => handleNavClick(id)}
+              >
                 {label}
               </a>
             ))}
           </div>
+
+          {contact.cvUrl && (
+            <a className="nav-cv-btn" href={contact.cvUrl} target="_blank" rel="noreferrer" download>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+              <span>{t.downloadCv}</span>
+            </a>
+          )}
+
           <button
-            className="burger"
+            className={`burger ${menuOpen ? 'open' : ''}`}
             aria-label={t.menu}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
@@ -200,28 +405,81 @@ export default function App() {
         </div>
       </nav>
 
-      <header className="hero" id="top">
-        <div className="hero-text">
-          <span className="pill">Supplier Quality · APQP · PPAP · 8D</span>
-          <h1>{t.hello} <em>{profile.name}</em></h1>
-          <h2><Field value={profile.title} label="title" /></h2>
-          <Field as="p" value={profile.tagline} label="tagline" />
-          <div className="hero-cta">
-            <CvButton />
-            {S.contact && <a className="btn ghost" href="#contact">{t.contactMe}</a>}
-            {S.projects && <a className="link" href="#projects">{t.viewProjects} →</a>}
+      <div className="hero-band" id="top" ref={heroRef}>
+        <div className="hero-ambient" aria-hidden="true">
+          <div className="hero-orb hero-orb-1" />
+          <div className="hero-orb hero-orb-2" />
+          <div className="hero-grid-bg" />
+        </div>
+        <div className="hero-watermark" ref={watermarkRef} aria-hidden="true">PORTFOLIO</div>
+
+        <header className="hero">
+          <div className="hero-text" ref={heroTextRef}>
+            <div className="hero-badges hero-enter">
+              {profile.highlights?.[0] && (
+                <span className="pill hero-pill">
+                  <span className="pill-star" aria-hidden="true">★</span>
+                  {profile.highlights[0].value} {profile.highlights[0].label}
+                </span>
+              )}
+              <span className="pill hero-pill">Supplier Quality · APQP · PPAP · 8D</span>
+            </div>
+
+            <h1 className="hero-enter" style={{ '--delay': '80ms' }}>
+              <span className="hero-hello">{t.hello}</span>
+              <em>{profile.name}</em>
+            </h1>
+            <h2 className="hero-enter" style={{ '--delay': '140ms' }}>
+              <Field value={profile.title} label="title" />
+            </h2>
+            <Field as="p" className="hero-enter" value={profile.tagline} label="tagline" />
+
+            <div className="hero-cta hero-enter" style={{ '--delay': '220ms' }}>
+              <CvButton className="btn hero-btn-primary" />
+              {S.contact && <a className="btn ghost hero-btn-ghost" href="#contact">{t.contactMe}</a>}
+              {S.projects && <a className="link hero-link" href="#projects">{t.viewProjects} →</a>}
+            </div>
+
+            {heroCoreSkills.length > 0 && (
+              <div className="hero-skill-tags hero-enter" style={{ '--delay': '280ms' }}>
+                {heroCoreSkills.map((item) => (
+                  <span key={item} className="hero-skill-tag">
+                    <span className="hero-skill-dot" aria-hidden="true" />
+                    {item}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
-        <div className="hero-3d">
-          <HeroVisual enabled={settings.enable3D} label={t.fallback3d} />
-        </div>
-      </header>
+
+          <div className="hero-3d" ref={heroVisualRef}>
+            <div className="hero-3d-glow" aria-hidden="true" />
+            <HeroVisual enabled={settings.enable3D} label={t.fallback3d} />
+            <div className="hero-role-overlay" aria-hidden="true">
+              <span className="hero-role-sub">SUPPLIER QUALITY</span>
+              <span className="hero-role-main">ENGINEER</span>
+            </div>
+          </div>
+        </header>
+
+        <a
+          href="#about"
+          className={`scroll-indicator ${scrollHintHidden ? 'hidden' : ''}`}
+          aria-label="Scroll down"
+          onClick={() => handleNavClick('about')}
+        >
+          <span className="mouse-icon">
+            <span className="mouse-wheel" />
+          </span>
+          <span className="scroll-text">SCROLL DOWN</span>
+        </a>
+      </div>
 
       <main id="main">
         {S.about && (
           <section id="about" className="section">
-            <h3 className="title">{t.aboutTitle}</h3>
-            <div className="about-wrap">
+            <h3 className="title reveal">{t.aboutTitle}</h3>
+            <div className="about-wrap reveal">
               <div className="avatar">
                 {profile.avatar ? <img src={profile.avatar} alt={profile.name} /> : <span>{initials}</span>}
               </div>
@@ -230,22 +488,26 @@ export default function App() {
             {profile.highlights?.length > 0 && (
               <div className="stats">
                 {profile.highlights.map((s, i) => (
-                  <Tilt key={i} className="card stat">
-                    <b>{s.value}</b>
-                    <span>{s.label}</span>
-                  </Tilt>
+                  <div key={i} className="reveal" style={{ '--stagger': i }}>
+                    <Tilt className="card stat">
+                      <b>{s.value}</b>
+                      <span>{s.label}</span>
+                    </Tilt>
+                  </div>
                 ))}
               </div>
             )}
             {S.skills && (
               <div className="skills">
                 {skills.map((g, i) => (
-                  <Tilt key={i} className="card">
-                    <h4>{g.group}</h4>
-                    <div className="tags">
-                      {g.items.map((it, j) => <span key={j}>{it}</span>)}
-                    </div>
-                  </Tilt>
+                  <div key={i} className="reveal" style={{ '--stagger': i % 3 }}>
+                    <Tilt className="card">
+                      <h4>{g.group}</h4>
+                      <div className="tags">
+                        {g.items.map((it, j) => <span key={j}>{it}</span>)}
+                      </div>
+                    </Tilt>
+                  </div>
                 ))}
               </div>
             )}
@@ -254,11 +516,11 @@ export default function App() {
 
         {showCerts && (
           <section id="certifications" className="section">
-            <h3 className="title">{t.certTitle}</h3>
+            <h3 className="title reveal">{t.certTitle}</h3>
             {certifications.length === 0 ? (
               <Field as="p" value={null} label={t.certTitle} />
             ) : (
-              <div className="card table-card">
+              <div className="card table-card reveal">
                 <table className="cert-table">
                   <thead>
                     <tr>{t.certCols.map((c) => <th key={c}>{c}</th>)}</tr>
@@ -321,8 +583,8 @@ export default function App() {
 
         {S.projects && (
           <section id="projects" className="section">
-            <h3 className="title">{t.projectsTitle}</h3>
-            <div className="filters">
+            <h3 className="title reveal">{t.projectsTitle}</h3>
+            <div className="filters reveal">
               <button className={filter === '__all' ? 'on' : ''} onClick={() => setFilter('__all')}>
                 {t.all}
               </button>
@@ -333,40 +595,42 @@ export default function App() {
               ))}
             </div>
             <div className="grid">
-              {list.map((p) => (
-                <Tilt key={p.id} as="button" className="card project" onClick={() => setOpen(p)}>
-                  {(p.image || p.demoUrl || show) && (
-                    <div className={`thumb ${p.demoUrl ? 'thumb-demo' : ''}`}>
-                      {p.image ? (
-                        <img src={p.image} alt={p.title} />
-                      ) : p.demoUrl ? (
-                        <iframe
-                          className="thumb-preview"
-                          src={p.demoUrl}
-                          title={p.title}
-                          loading="lazy"
-                          tabIndex={-1}
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        show && <span className="ph">[{t.missing}: image]</span>
-                      )}
+              {list.map((p, idx) => (
+                <div key={p.id} className="reveal project-reveal" style={{ '--stagger': idx % 3 }}>
+                  <Tilt as="button" className="card project" onClick={() => setOpen(p)}>
+                    {(p.image || p.demoUrl || show) && (
+                      <div className={`thumb ${p.demoUrl ? 'thumb-demo' : ''}`}>
+                        {p.image ? (
+                          <img src={p.image} alt={p.title} />
+                        ) : p.demoUrl ? (
+                          <iframe
+                            className="thumb-preview"
+                            src={p.demoUrl}
+                            title={p.title}
+                            loading="lazy"
+                            tabIndex={-1}
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          show && <span className="ph">[{t.missing}: image]</span>
+                        )}
+                      </div>
+                    )}
+                    <small>{p.category}</small>
+                    <h4>{p.title}</h4>
+                    <p className="muted">{p.context}</p>
+                    <div className="tags small">
+                      {p.tools.map((x) => <span key={x}>{x}</span>)}
                     </div>
-                  )}
-                  <small>{p.category}</small>
-                  <h4>{p.title}</h4>
-                  <p className="muted">{p.context}</p>
-                  <div className="tags small">
-                    {p.tools.map((x) => <span key={x}>{x}</span>)}
-                  </div>
-                  {(!isEmpty(p.result) || show) && (
-                    <div className="project-result">
-                      <b>{t.result}: </b>
-                      <Field value={p.result} label={t.result} />
-                    </div>
-                  )}
-                  <span className="link">{p.demoUrl ? t.liveDemo : t.details} →</span>
-                </Tilt>
+                    {(!isEmpty(p.result) || show) && (
+                      <div className="project-result">
+                        <b>{t.result}: </b>
+                        <Field value={p.result} label={t.result} />
+                      </div>
+                    )}
+                    <span className="link">{p.demoUrl ? t.liveDemo : t.details} →</span>
+                  </Tilt>
+                </div>
               ))}
             </div>
           </section>
@@ -374,10 +638,10 @@ export default function App() {
 
         {S.experience && (
           <section id="experience" className="section">
-            <h3 className="title">{t.experienceTitle}</h3>
+            <h3 className="title reveal">{t.experienceTitle}</h3>
             <div className="timeline">
-              {experience.map((e) => (
-                <div key={e.place} className="tl-item">
+              {experience.map((e, i) => (
+                <div key={e.place} className="tl-item reveal" style={{ '--stagger': i }}>
                   <span className="dot" />
                   <small>{e.period}</small>
                   <h4>{e.role}</h4>
@@ -394,7 +658,7 @@ export default function App() {
         {(S.education || showRefs) && (
           <section id="education" className="section two-col">
             {S.education && (
-              <div>
+              <div className="reveal">
                 <h3 className="title">{t.educationTitle}</h3>
                 {education.map((ed, i) => (
                   <Tilt key={i} className="card">
@@ -409,7 +673,7 @@ export default function App() {
               </div>
             )}
             {showRefs && (
-              <div>
+              <div className="reveal" style={{ '--stagger': 1 }}>
                 <h3 className="title">{t.referencesTitle}</h3>
                 <div className="card">
                   <p className="muted">{references.note}</p>
@@ -421,10 +685,10 @@ export default function App() {
 
         {S.contact && (
           <section id="contact" className="section">
-            <h3 className="title">{t.contactTitle}</h3>
+            <h3 className="title reveal">{t.contactTitle}</h3>
             <div className="contact">
               <form
-                className="card"
+                className="card reveal"
                 name="contact"
                 method="POST"
                 data-netlify="true"
@@ -451,7 +715,7 @@ export default function App() {
                   </p>
                 )}
               </form>
-              <div className="card contact-info">
+              <div className="card contact-info reveal" style={{ '--stagger': 1 }}>
                 <h4>Email</h4>
                 <button type="button" className="btn ghost email" onClick={copy} title={t.copyHint}>
                   <span>{contact.email}</span>

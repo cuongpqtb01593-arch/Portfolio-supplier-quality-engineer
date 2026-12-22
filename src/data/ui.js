@@ -1,6 +1,7 @@
 // English-only UI labels
 export const ui = {
   nav: {
+    home: 'Home',
     about: 'About',
     certifications: 'Certifications',
     projects: 'Projects',
