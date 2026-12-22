@@ -183,9 +183,6 @@ export default function App() {
         if (watermarkRef.current) {
           watermarkRef.current.style.transform = `translate(-50%, calc(-50% + ${y * 0.2}px)) scale(${1 + ratio * 0.04})`
         }
-        if (heroVisualRef.current) {
-          heroVisualRef.current.style.transform = `translateY(${y * 0.1}px)`
-        }
         if (heroTextRef.current) {
           heroTextRef.current.style.transform = `translateY(${y * 0.05}px)`
           heroTextRef.current.style.opacity = `${Math.max(1 - ratio * 0.45, 0.45)}`
