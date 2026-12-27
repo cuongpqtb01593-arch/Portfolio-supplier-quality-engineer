@@ -97,11 +97,11 @@ export const projects = [
     image: null,
     demoUrl: '/demos/weekly-issue-plastic.html',
     context:
-      'Interactive 2026 weekly quality issue dashboard for plastic components tracking defect rates, top suppliers (anonymized A–AO), repeat cases, and detection points.',
+      'Interactive 2026–2027 weekly quality issue dashboard for plastic components tracking defect rates, top suppliers (anonymized A–AP), repeat cases, and detection points.',
     process: [
-      'Multi-dimensional filtering by month, week, PIC, product type, detection point, defect category, and anonymized supplier (Supplier A–AO)',
+      'Multi-dimensional filtering by year, month, week, PIC, product type, detection point, defect category, and anonymized supplier (Supplier A–AP)',
       'Weekly issue trend chart (case volume vs. defect rate), top 10 supplier ranking, and week-over-week comparison',
-      'Repeat case tracking (same supplier & part no.), searchable issue table, and client-side Excel (.xlsx) upload',
+      'Repeat case tracking (same supplier & part no.), searchable issue table, and client-side Excel (.xlsx) upload for 2026 & 2027',
     ],
     result: 'Live interactive demo available',
   },
