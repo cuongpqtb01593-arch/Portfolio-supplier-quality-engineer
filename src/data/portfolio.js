@@ -89,19 +89,19 @@ export const certifications = [
 
 export const projects = [
   {
-    id: 'demo-weekly-issue',
+    id: 'demo-weekly-plastic',
     category: 'Interactive Dashboard',
     title: 'Weekly Issue Dashboard — Plastic Commodity',
-    company: 'Interactive Demo · Sample Data',
-    tools: ['Supplier Quality', 'Weekly Trend', 'Repeat Cases', 'Excel Upload'],
+    company: 'Interactive Demo · Anonymized Data',
+    tools: ['Weekly Trend', 'Defect Rate', 'Repeat Cases', 'Excel Upload'],
     image: null,
-    demoUrl: '/demos/weekly-issue-dashboard.html',
+    demoUrl: '/demos/weekly-issue-plastic.html',
     context:
-      'Weekly supplier quality review for plastic parts: issue trend, defect rate, supplier ranking, repeat cases and issue detail (sample data).',
+      'Interactive 2026 weekly quality issue dashboard for plastic components tracking defect rates, top suppliers (anonymized A–AO), repeat cases, and detection points.',
     process: [
-      'Filters by month, week, supplier, detection point and defect category',
-      'Flags repeat cases on the same supplier and part number',
-      'Reads an Excel file directly in the browser',
+      'Multi-dimensional filtering by month, week, PIC, product type, detection point, defect category, and anonymized supplier (Supplier A–AO)',
+      'Weekly issue trend chart (case volume vs. defect rate), top 10 supplier ranking, and week-over-week comparison',
+      'Repeat case tracking (same supplier & part no.), searchable issue table, and client-side Excel (.xlsx) upload',
     ],
     result: 'Live interactive demo available',
   },
@@ -195,14 +195,15 @@ export const projects = [
     company: 'Techtronic Industries Vietnam (TTI)',
     tools: ['8D', 'SCAR', '5 Why', 'Fishbone', '7 QC Tools'],
     image: null,
+    demoUrl: '/demos/scar-summary-plastic.html',
     context:
-      'Resolved non-conformities from metal, plastic and assembly suppliers.',
+      'Resolved non-conformities from metal, plastic and assembly suppliers, supported by an interactive SCAR Summary dashboard tracking monthly trends, repeat issues, overdue aging, and PIC workload (anonymized data).',
     process: [
-      'Issue SCAR to supplier',
-      'Root cause analysis with 5 Why, Fishbone, 7 QC Tools',
-      'Verify corrective actions via 8D',
+      'Issue SCAR to supplier and track on-time reply, overdue aging, and repeat cases',
+      'Root cause analysis with 5 Why, Fishbone, and 7 QC Tools',
+      'Verify corrective actions via 8D and monitor closure status across commodities',
     ],
-    result: null,
+    result: 'Live interactive SCAR dashboard available',
   },
   {
     id: 'supplier-data',
