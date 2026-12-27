@@ -89,6 +89,23 @@ export const certifications = [
 
 export const projects = [
   {
+    id: 'demo-weekly-issue',
+    category: 'Interactive Dashboard',
+    title: 'Weekly Issue Dashboard — Plastic Commodity',
+    company: 'Interactive Demo · Sample Data',
+    tools: ['Supplier Quality', 'Weekly Trend', 'Repeat Cases', 'Excel Upload'],
+    image: null,
+    demoUrl: '/demos/weekly-issue-dashboard.html',
+    context:
+      'Weekly supplier quality review for plastic parts: issue trend, defect rate, supplier ranking, repeat cases and issue detail (sample data).',
+    process: [
+      'Filters by month, week, supplier, detection point and defect category',
+      'Flags repeat cases on the same supplier and part number',
+      'Reads an Excel file directly in the browser',
+    ],
+    result: 'Live interactive demo available',
+  },
+  {
     id: 'demo-scar',
     category: 'Interactive Dashboard',
     title: 'SCAR Dashboard — Plastic Components',
