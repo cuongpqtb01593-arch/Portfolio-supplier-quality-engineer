@@ -27,7 +27,7 @@ export const profile = {
   about:
     'Supplier Quality Engineer experienced in metal, plastic and assembly commodities. Skilled in APQP/PPAP, supplier audits and 8D root cause analysis, with a focus on supplier development and continuous improvement.',
   // Portrait photo: place file in public/ and set path e.g. '/avatar.jpg'. null = show initials.
-  avatar: '/images/avatar.jpg',
+  avatar: './images/avatar.jpg',
   location: 'Bien Hoa City, Dong Nai, Vietnam',
   highlights: [
     { value: '6+', label: 'Years in quality (since Oct 2020)' },
@@ -39,7 +39,7 @@ export const profile = {
 export const contact = {
   email: 'phamthithanhhuong2512@gmail.com',
   phone: '0913510071',
-  cvUrl: '/cv.pdf',
+  cvUrl: './cv.pdf',
   socials: [
     { label: 'LinkedIn', url: null },
   ],
@@ -74,8 +74,8 @@ export const certifications = [
     issuer: 'CEFTWORKS',
     year: '2020',
     credentialId: 'No. QMS052020-0073',
-    image: '/images/iso-9001-2015-ceftworks.jpg',
-    url: '/images/iso-9001-2015-ceftworks.jpg',
+    image: './images/iso-9001-2015-ceftworks.jpg',
+    url: './images/iso-9001-2015-ceftworks.jpg',
   },
   {
     name: 'IATF 16949',
@@ -95,7 +95,7 @@ export const projects = [
     company: 'Interactive Demo · Anonymized Data',
     tools: ['Weekly Trend', 'Defect Rate', 'Repeat Cases', 'Excel Upload'],
     image: null,
-    demoUrl: '/demos/weekly-issue-plastic.html',
+    demoUrl: './demos/weekly-issue-plastic.html',
     context:
       'Interactive 2026–2027 weekly quality issue dashboard for plastic components tracking defect rates, top suppliers (anonymized A–AP), repeat cases, and detection points.',
     process: [
@@ -112,7 +112,7 @@ export const projects = [
     company: 'Interactive Demo · Sample Data',
     tools: ['SCAR', 'KPI Tracking', 'Supplier Filter', 'HTML/JS'],
     image: null,
-    demoUrl: '/demos/scar-dashboard.html',
+    demoUrl: './demos/scar-dashboard.html',
     context:
       'Interactive dashboard tracking supplier SCAR status, weekly issues, and overdue alerts (sample data).',
     process: [
@@ -129,7 +129,7 @@ export const projects = [
     company: 'Interactive Demo · Sample Data',
     tools: ['Project Tracking', 'Milestones', 'Gantt Chart', 'Risk Log'],
     image: null,
-    demoUrl: '/demos/project-dashboard.html',
+    demoUrl: './demos/project-dashboard.html',
     context:
       'Portfolio dashboard tracking quality improvement projects (plastic QC, chargeback reduction, supplier audits) with milestones and Gantt timeline.',
     process: [
@@ -146,7 +146,7 @@ export const projects = [
     company: 'Interactive Demo · Sample Data',
     tools: ['OEE', 'FPY', 'UPH', 'NG Tracking'],
     image: null,
-    demoUrl: '/demos/production-monitoring.html',
+    demoUrl: './demos/production-monitoring.html',
     context:
       'Shop-floor board monitoring 12 production lines by status (running, changeover, quality issue, stopped) with FPY, OEE, and NG defect drill-down.',
     process: [
@@ -195,7 +195,7 @@ export const projects = [
     company: 'Techtronic Industries Vietnam (TTI)',
     tools: ['8D', 'SCAR', '5 Why', 'Fishbone', '7 QC Tools'],
     image: null,
-    demoUrl: '/demos/scar-summary-plastic.html',
+    demoUrl: './demos/scar-summary-plastic.html',
     context:
       'Resolved non-conformities from metal, plastic and assembly suppliers, supported by an interactive SCAR Summary dashboard tracking monthly trends, repeat issues, overdue aging, and PIC workload (anonymized data).',
     process: [

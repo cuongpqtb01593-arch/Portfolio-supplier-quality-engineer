@@ -557,7 +557,7 @@ export default function App() {
             <div className="hero-portrait-frame">
               {profile.avatar ? (
                 <img
-                  src="/images/avatar-cutout.png"
+                  src="./images/avatar-cutout.png"
                   onError={(e) => { e.currentTarget.src = profile.avatar }}
                   alt={profile.name}
                   className="hero-portrait-img"
