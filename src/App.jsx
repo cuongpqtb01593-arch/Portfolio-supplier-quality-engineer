@@ -161,6 +161,7 @@ export default function App() {
   const [openCert, setOpenCert] = useState(null)
   const [copied, setCopied] = useState(false)
   const [formState, setFormState] = useState('idle') // 'idle' | 'sending' | 'sent' | 'error'
+  const [fallbackMailto, setFallbackMailto] = useState('')
   const [activeNav, setActiveNav] = useState('top')
   const [navScrolled, setNavScrolled] = useState(false)
   const [scrollHintHidden, setScrollHintHidden] = useState(false)
@@ -407,14 +408,39 @@ export default function App() {
     e.preventDefault()
     const form = e.currentTarget
     const data = new FormData(form)
+    const honey = String(data.get('_honey') || '').trim()
+    if (honey) {
+      form.reset()
+      setFormState('sent')
+      return
+    }
+
+    const name = String(data.get('name') || '').trim()
+    const email = String(data.get('email') || '').trim()
+    const message = String(data.get('message') || '').trim()
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${name || 'Visitor'}`)
+    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)
+    setFallbackMailto(`mailto:${contact.email}?subject=${subject}&body=${body}`)
     setFormState('sending')
+
     try {
-      const res = await fetch('/', {
+      const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(contact.email)}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(data).toString(),
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          _subject: `Portfolio Inquiry from ${name || 'Visitor'}`,
+          _template: 'table',
+          _captcha: 'false',
+        }),
       })
-      if (res.ok) {
+      const payload = await res.json().catch(() => null)
+      if (res.ok && (payload?.success === 'true' || payload?.success === true)) {
         form.reset()
         setFormState('sent')
         return
@@ -911,16 +937,16 @@ export default function App() {
                 className="card reveal"
                 name="contact"
                 method="POST"
-                data-netlify="true"
-                netlify-honeypot="bot-field"
                 onSubmit={handleContactSubmit}
               >
-                <input type="hidden" name="form-name" value="contact" />
-                <p hidden>
-                  <label>
-                    Don&apos;t fill this out: <input name="bot-field" />
-                  </label>
-                </p>
+                <input
+                  type="text"
+                  name="_honey"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  style={{ display: 'none' }}
+                  aria-hidden="true"
+                />
                 <input name="name" placeholder={t.formName} aria-label={t.formName} required />
                 <input name="email" type="email" placeholder={t.formEmail} aria-label={t.formEmail} required />
                 <textarea name="message" rows="4" placeholder={t.formMsg} aria-label={t.formMsg} required />
@@ -931,7 +957,7 @@ export default function App() {
                 {formState === 'error' && (
                   <p className="form-err" role="alert">
                     {t.formError}{' '}
-                    <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                    <a href={fallbackMailto || `mailto:${contact.email}`}>{contact.email}</a>
                   </p>
                 )}
               </form>
