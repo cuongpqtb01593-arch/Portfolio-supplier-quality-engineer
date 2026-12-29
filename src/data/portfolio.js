@@ -87,8 +87,8 @@ export const certifications = [
   },
   {
     name: 'IATF 16949',
-    issuer: null,
-    year: null,
+    issuer: 'Internal certificate',
+    year: 'Jun 2021',
     credentialId: null,
     image: null,
     url: null,
@@ -183,18 +183,19 @@ export const projects = [
   {
     id: 'supplier-data',
     category: 'Data Analysis',
-    title: 'Supplier Quality Data Analysis',
-    company: 'Fischer Asia (Vietnam)',
-    tools: ['7 QC Tools'],
+    title: 'Supplier Quality Data Analytics',
+    company: 'Plastic Supplier Scorecard · Nov 2026',
+    tools: ['Supplier Scorecard', 'KPI Analysis', '7 QC Tools'],
     image: null,
+    demoUrl: './demos/plastic-supplier-scorecard.html',
     context:
-      'Analyzed supplier quality data to identify potential risks.',
+      'Analyzed supplier quality data to identify potential risks, presented as an interactive Plastic Supplier Scorecard (cut-off 30-Nov-2026).',
     process: [
-      'Collect and analyze quality data',
-      'Identify potential risks',
-      'Plan preventive actions',
+      'Collect and analyze supplier quality data',
+      'Score and rank plastic suppliers by quality performance',
+      'Identify potential risks and plan preventive actions',
     ],
-    result: null,
+    result: 'Live interactive scorecard available',
   },
 ]
 
