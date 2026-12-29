@@ -153,15 +153,16 @@ export const projects = [
     title: 'APQP for New Product Introduction',
     company: 'Techtronic Industries Vietnam (TTI)',
     tools: ['APQP', 'FMEA', 'PPAP'],
-    image: null,
+    image: './images/apqp-553418-cover.png',
+    demoUrl: './demos/apqp-553418.pdf',
     context:
-      'Led APQP for new product introductions with NPD/NPI, Production, Sourcing teams and suppliers.',
+      'Led APQP for new product introductions with NPD/NPI, Production, Sourcing teams and suppliers. Sample: APQP plan for a plastic 21" Gen II Deck (P/N 553418001).',
     process: [
-      'Plan APQP with stakeholders',
-      'Apply FMEA to identify risks',
-      'Approve PPAP before mass production',
+      'Plan APQP with stakeholders across 5 phases gated back from SOP',
+      'Apply FMEA to identify key risks and proposed controls',
+      'Track the 18-element PPAP package before mass production',
     ],
-    result: null,
+    result: 'APQP plan available (PDF)',
   },
   {
     id: '8d-scar',
