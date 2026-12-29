@@ -70,6 +70,14 @@ export const skills = [
 
 export const certifications = [
   {
+    name: 'Microsoft Power BI for Data Visualization and Analysis',
+    issuer: 'Gitiho.com',
+    year: '2026',
+    credentialId: 'ID: gLXoR_QKtIY9Z8Bep07MnPz6v2fa',
+    image: './images/power-bi-gitiho.jpg',
+    url: './images/power-bi-gitiho.jpg',
+  },
+  {
     name: 'ISO 9001:2015 Awareness',
     issuer: 'CEFTWORKS',
     year: '2020',
