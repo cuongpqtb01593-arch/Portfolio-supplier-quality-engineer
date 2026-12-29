@@ -89,6 +89,23 @@ export const certifications = [
 
 export const projects = [
   {
+    id: 'supplier-quality-management',
+    category: 'Interactive Dashboard',
+    title: 'Supplier Quality Management',
+    company: 'Interactive Demo · Anonymized Data',
+    tools: ['SCAR Summary', 'Weekly Issue', 'SQE Report', 'Plastic Commodity'],
+    image: null,
+    demoUrl: './demos/supplier-quality-management.html',
+    context:
+      'Unified Supplier Quality Management portal for Plastic Commodity combining interactive SCAR Summary and Weekly Issue Summary dashboards (2026–2027, anonymized data).',
+    process: [
+      'Centralized SQE Report hub providing quick navigation between SCAR tracking and weekly quality issue reports',
+      'SCAR Summary module: overview KPIs, monthly trends, repeat issues, pending/overdue aging, and PIC workload',
+      'Weekly Issue Summary module: defect rate trends, anonymized supplier ranking, defect categories, and Excel (.xlsx) upload',
+    ],
+    result: 'Live interactive portal available',
+  },
+  {
     id: 'demo-weekly-plastic',
     category: 'Interactive Dashboard',
     title: 'Weekly Issue Dashboard — Plastic Commodity',
@@ -102,23 +119,6 @@ export const projects = [
       'Multi-dimensional filtering by year, month, week, PIC, product type, detection point, defect category, and anonymized supplier (Supplier A–AP)',
       'Weekly issue trend chart (case volume vs. defect rate), top 10 supplier ranking, and week-over-week comparison',
       'Repeat case tracking (same supplier & part no.), searchable issue table, and client-side Excel (.xlsx) upload for 2026 & 2027',
-    ],
-    result: 'Live interactive demo available',
-  },
-  {
-    id: 'demo-scar',
-    category: 'Interactive Dashboard',
-    title: 'SCAR Dashboard — Plastic Components',
-    company: 'Interactive Demo · Sample Data',
-    tools: ['SCAR', 'KPI Tracking', 'Supplier Filter', 'HTML/JS'],
-    image: null,
-    demoUrl: './demos/scar-dashboard.html',
-    context:
-      'Interactive dashboard tracking supplier SCAR status, weekly issues, and overdue alerts (sample data).',
-    process: [
-      'Multi-supplier filter (SUP-A to SUP-E)',
-      'Auto-calculates closure/overdue rates while excluding cancelled cases',
-      'Stacked status chart by supplier and detailed SCAR table',
     ],
     result: 'Live interactive demo available',
   },
@@ -140,23 +140,6 @@ export const projects = [
     result: 'Live interactive demo available',
   },
   {
-    id: 'demo-production',
-    category: 'Interactive Dashboard',
-    title: 'Production Line Monitoring Demo',
-    company: 'Interactive Demo · Sample Data',
-    tools: ['OEE', 'FPY', 'UPH', 'NG Tracking'],
-    image: null,
-    demoUrl: './demos/production-monitoring.html',
-    context:
-      'Shop-floor board monitoring 12 production lines by status (running, changeover, quality issue, stopped) with FPY, OEE, and NG defect drill-down.',
-    process: [
-      'Color-coded status grid across 12 production lines',
-      'Interactive line detail drawer showing shift plan vs. actual variance',
-      'Tracks UPH, FPY, OEE, and NG defect breakdown',
-    ],
-    result: 'Live interactive demo available',
-  },
-  {
     id: 'apqp-npi',
     category: 'APQP / PPAP',
     title: 'APQP for New Product Introduction',
@@ -169,22 +152,6 @@ export const projects = [
       'Plan APQP with stakeholders',
       'Apply FMEA to identify risks',
       'Approve PPAP before mass production',
-    ],
-    result: null,
-  },
-  {
-    id: 'supplier-audit',
-    category: 'Audit',
-    title: 'Supplier System & Process Audits',
-    company: 'TTI · Fischer Asia',
-    tools: ['QMS audit', 'Process audit', 'Supplier evaluation'],
-    image: null,
-    context:
-      'Assessed new and existing suppliers for capability and capacity; evaluated supplier performance.',
-    process: [
-      'System (QMS) and process audits',
-      'Supplier performance evaluation',
-      'Drive QMS improvement',
     ],
     result: null,
   },
