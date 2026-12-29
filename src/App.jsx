@@ -208,7 +208,7 @@ export default function App() {
   }, [list, activeProjId])
 
   const showCerts = S.certifications && (certifications.length > 0 || show)
-  const showRefs = S.references && references?.note
+  const showRefs = S.references && (references?.items?.length > 0 || references?.note)
   const visibleSocials = (contact.socials || []).filter((s) => s.url || show)
 
   const navItems = useMemo(
@@ -874,9 +874,27 @@ export default function App() {
                   <span className="title-icon"><Icon name="users" size={18} /></span>
                   {t.referencesTitle}
                 </h3>
-                <div className="card">
-                  <p className="muted">{references.note}</p>
-                </div>
+                {references.items?.length > 0 ? (
+                  references.items.map((r, i) => (
+                    <Tilt key={i} className="card">
+                      <h4>{r.name}</h4>
+                      {r.role && <div className="muted">{r.role}</div>}
+                      {r.company && <small className="muted">{r.company}</small>}
+                      {r.phone && (
+                        <div className="tags" style={{ marginTop: '12px' }}>
+                          <a href={`tel:${r.phone}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'inherit', textDecoration: 'none' }}>
+                            <Icon name="phone" size={13} />
+                            <span>{t.phone}: {r.phone}</span>
+                          </a>
+                        </div>
+                      )}
+                    </Tilt>
+                  ))
+                ) : (
+                  <div className="card">
+                    <p className="muted">{references.note}</p>
+                  </div>
+                )}
               </div>
             )}
           </section>

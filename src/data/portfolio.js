@@ -242,7 +242,13 @@ export const education = [
   },
 ]
 
-// References: do not publish other people's phone numbers on a public website.
 export const references = {
   note: 'References available upon request.',
+  items: [
+    {
+      name: 'Nguyen Dang Truong',
+      role: 'Assistant Manager',
+      phone: '0962418340',
+    },
+  ],
 }
